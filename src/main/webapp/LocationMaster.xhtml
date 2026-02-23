@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets" template="Main.xhtml">
+
+	<ui:define name="title">Location Master</ui:define>
+
+	<ui:define name="content">
+		<h:form id="form">
+			<p:growl id="growl" showDetail="true" />
+
+			<p:fieldset legend="Location Info" styleClass="ui-text-sm">
+				<p:panelGrid columns="4" styleClass="ui-text-sm">
+					<h:outputText value="Location Code" />
+					<p:inputText id="code"
+						value="#{locationBean.location.locationCode}" required="true"
+						requiredMessage="locationCode Can not be Blank" />
+
+					<h:outputText value="Location Name" />
+					<p:inputText id="name" value="#{locationBean.location.location}"
+						required="true" requiredMessage="locationName  can not be blank" />
+
+					<h:outputText value="IP Address" />
+					<p:inputText id="ip" value="#{locationBean.location.ipAddress}"
+						required="true" requiredMessage="ipAddress  can not be blank" />
+
+					<h:outputText value="Reader No" />
+					<p:inputText id="reader" value="#{locationBean.location.readerNo}" />
+
+					<h:outputText value="Antenna No" />
+					<p:inputText id="antena" value="#{locationBean.location.antenaNo}"
+						required="true" requiredMessage="antena can not be black" />
+
+					<p:commandButton value="Save" action="#{locationBean.saveLocation}"
+						process="@form" update="@form growl" icon="pi pi-check" />
+					<p:commandButton value="Clear"
+						actionListener="#{locationBean.clear}" update="@form"
+						icon="pi pi-times" style="margin-left:10px;" />
+
+				</p:panelGrid>
+
+
+
+
+			</p:fieldset>
+			<p:fieldset>
+			<h:panelGroup><h:outputText value="No. of Path: #{locationBean.locations.size()}"/></h:panelGroup>
+				<p:dataTable value="#{locationBean.locations}" var="loc" rows="30"
+					scrollable="true" scrollHeight="250"
+					style="margin-top:1rem; border:1px solid #ccc;"
+					rowIndexVar="rowIndex">
+					
+					<p:column headerText="#" style="width:40px; text-align:center;">
+						<h:outputText value="#{rowIndex + 1}" />
+					</p:column>
+					<p:column headerText="Location Code">
+						<h:outputText value="#{loc.locationCode}" />
+					</p:column>
+					<p:column headerText="Location Name">
+						<h:outputText value="#{loc.location}" />
+					</p:column>
+					<p:column headerText="IP Address">
+						<h:outputText value="#{loc.ipAddress}" />
+					</p:column>
+					<p:column headerText="Reader">
+						<h:outputText value="#{loc.readerNo}" />
+					</p:column>
+					<p:column headerText="Antena No">
+						<h:outputText value="#{loc.antenaNo}" />
+					</p:column>
+					<p:column headerText="Edit">
+						<p:commandButton icon="pi pi-pencil"
+							actionListener="#{locationBean.edit(loc)}" update="@form"
+							process="@this" />
+					</p:column>
+
+					<p:column headerText="Delete">
+						<p:commandButton icon="pi pi-trash" type="button"
+							onclick="PF('userCredDialog').show();"
+							styleClass="ui-button-danger">
+							<f:setPropertyActionListener value="#{loc}"
+								target="#{locationBean.selectedLocation}" />
+						</p:commandButton>
+					</p:column>
+
+				</p:dataTable>
+
+				<p:dialog id="userCredDialog" widgetVar="userCredDialog"
+					header="Enter Credentials" modal="true" closable="false"
+					resizable="false" width="450px">
+
+					<h:panelGrid columns="2" cellpadding="6">
+
+						<h:outputLabel for="usr" value="UserName:" />
+						<p:inputText id="usr" />
+
+						<h:outputLabel for="pwd" value="Password:" />
+						<p:password id="pwd" />
+					</h:panelGrid>
+
+					<br />
+
+
+					<p:commandButton value="Delete" action="#{locationBean}"
+						update=":form" icon="pi pi-check"
+						oncomplete="if(!args.validationFailed) PF('userCredDialog').hide();" />
+
+
+
+					<p:commandButton value="Cancel" type="button"
+						onclick="PF('userCredDialog').hide()" icon="pi pi-times"
+						style="margin-left:10px;" />
+
+
+				</p:dialog>
+				<p:confirmDialog global="true" showEffect="fade" hideEffect="fade"
+					responsive="true" width="350">
+					<p:commandButton value="No" type="button"
+						styleClass="ui-confirmdialog-no ui-button-flat" icon="pi pi-times" />
+					<p:commandButton value="Yes" type="button"
+						styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
+				</p:confirmDialog>
+
+			</p:fieldset>
+
+
+			<p:confirmDialog global="true" showEffect="fade" hideEffect="fade"
+				responsive="true" width="350">
+				<p:commandButton value="No" type="button"
+					styleClass="ui-confirmdialog-no ui-button-flat" icon="pi pi-times" />
+				<p:commandButton value="Yes" type="button"
+					styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
+			</p:confirmDialog>
+
+		</h:form>
+	</ui:define>
+</ui:composition>

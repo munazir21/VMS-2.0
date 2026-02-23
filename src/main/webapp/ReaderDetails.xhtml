@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets" template="Main.xhtml">
+
+	<ui:define name="title">ReaderDetails</ui:define>
+
+	<ui:define name="content">
+
+		<h:form>
+			<p:growl id="msgs" showDetail="true" />
+			<div style="display: flex; gap: 20px;">
+				<p:commandButton value="Connect"
+					actionListener="#{ZebraRFID.connectReader}" update="@form" />
+
+				<p:commandButton value="Disconnect"
+					actionListener="#{ZebraRFID.disconnectReader}"
+					update="@form readerStatusPanel" />
+			
+			</div>
+			<div>
+				<p:card id="readerStatusPanel"
+					style="max-width:350px; margin-top:15px;">
+
+					<f:facet name="header">
+						<h:outputText value="Reader Status" />
+					</f:facet>
+
+					<p:badge value="🟢"
+						rendered="#{ZebraRFID.readerStatusMessage.contains('Connected')}"
+						styleClass="bg-green-500 text-white" />
+
+					<p:badge value="🔴"
+						rendered="#{ZebraRFID.readerStatusMessage.contains('Failed') or 
+                         ZebraRFID.readerStatusMessage.contains('Disconnected')}"
+						styleClass="bg-red-500 text-white" />
+						<div style="margin-top: 10px; font-size: 15px;">
+						#{ZebraRFID.readerStatusMessage}</div>
+				</p:card>
+
+			</div>
+
+		</h:form>
+	</ui:define>
+</ui:composition>

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<ui:composition
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+    xmlns:p="http://primefaces.org/ui"
+    template="Main.xhtml">
+
+    <!-- ================= PAGE TITLE ================= -->
+    <ui:define name="title">VMS Dashboard</ui:define>
+<style></style>
+    <!-- ================= PAGE CONTENT ================= -->
+    <ui:define name="content">
+
+        <h:form id="dashboardForm">
+
+            <!-- ===== SUMMARY CARDS ===== -->
+            <div class="dashboard-summary">
+                <div class="summary-card total">
+                    <span class="title">Total Locations</span>
+                    <span class="value">12</span>
+                </div>
+
+                <div class="summary-card active">
+                    <span class="title">Active Cards</span>
+                    <span class="value">86</span>
+                </div>
+
+                <div class="summary-card active">
+                    <span class="title">Total Cards</span>
+                    <span class="value">100</span>
+                </div>
+
+                <div class="summary-card inactive">
+                    <span class="title">Inactive Cards</span>
+                    <span class="value">14</span>
+                </div>
+            </div>
+
+            <!-- ===== LOCATION STATUS ===== -->
+            <h3 class="section-title">Location Wise Status</h3>
+
+            <div class="location-grid">
+                <div class="location-card">
+                    <div class="location-header">
+                        <span class="location-name">Warehouse A</span>
+                        <span class="status active">ACTIVE</span>
+                    </div>
+
+                    <div class="location-body">
+                        <div class="metric">
+                            <span class="label">Total</span>
+                            <span class="count">20</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">Active</span>
+                            <span class="count active">18</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">Inactive</span>
+                            <span class="count inactive">2</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== BAR CHART (UI DEMO) ===== -->
+            <div class="bar-chart-container">
+                <h3 class="chart-title">Location Wise Card Assignment</h3>
+
+                <div class="bar-chart">
+                    <div class="bar-row">
+                        <span class="bar-label">Store</span>
+                        <div class="bar"><div class="bar-fill" style="width:60%">3</div></div>
+                    </div>
+                    <div class="bar-row">
+                        <span class="bar-label">Boiler</span>
+                        <div class="bar"><div class="bar-fill" style="width:40%">2</div></div>
+                    </div>
+                    <div class="bar-row">
+                        <span class="bar-label">Maize</span>
+                        <div class="bar"><div class="bar-fill zero" style="width:5%">0</div></div>
+                    </div>
+                </div>
+            </div>
+
+        </h:form>
+
+    </ui:define>
+</ui:composition>

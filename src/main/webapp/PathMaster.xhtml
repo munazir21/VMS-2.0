@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets" template="Main.xhtml">
+
+
+
+	<ui:define name="content">
+
+		<h:form id="pathForm">
+
+			<p:growl id="growl" showDetail="true" />
+			<p:messages id="msgs" showDetail="true" closable="true"
+				styleClass="vms-messages" />
+
+			<p:panelGrid columns="2" style="margin-top:20px; gap:1cm;">
+				<p:panel header="Path Details" style="width:650px; height:500px; ">
+
+					<p:panelGrid columns="2" columnClasses="ui-g-4,ui-g-8"
+						style="width:80%; font-size:15px;">
+
+						<p:outputLabel value="Path Code :" />
+						<p:inputText value="#{PathInfoBean.pathInfoModel.pathCode}"
+							style="width:90%; font-size:15px;">
+						</p:inputText>
+
+
+
+						<p:outputLabel value="Path Name :" />
+						<p:inputText value="#{PathInfoBean.pathInfoModel.pathName}"
+							style="width:90%; font-size:15px;">
+							<f:validateLength minimum="4" maximum="50" />
+						</p:inputText>
+
+
+
+						<p:outputLabel value="Category :" />
+						<p:inputText value="#{PathInfoBean.pathInfoModel.category}"
+							style="width:90%; font-size:15px;">
+							<f:validateLength minimum="4" maximum="50" />
+						</p:inputText>
+
+						<p:outputLabel value="Plant Code :" />
+						<p:inputText value="#{PathInfoBean.pathInfoModel.plantCode}"
+							style="width:90%; font-size:12px;">
+							<f:validateLength minimum="4" maximum="50" />
+						</p:inputText>
+
+					</p:panelGrid>
+					<p:panelGrid columns="3">
+						<p:outputLabel value="Locations :" />
+						<p:selectOneMenu id="locationSelect"
+							value="#{locationBean.selectedLocationCode}" style="width:200px;"
+							filter="true" filterMatchMode="contains">
+							<f:selectItem itemLabel="- Select Location -" itemValue=""
+								noSelectionOption="false" />
+							<f:selectItems value="#{locationBean.locations}" var="loc"
+								itemLabel="#{loc.locationCode}" itemValue="#{loc.locationCode}" />
+						</p:selectOneMenu>
+
+						<p:commandButton value="Add Locations"
+							actionListener="#{locationBean.addLocations}"
+							style="width:90%; font-size:12px;"
+							update=":pathForm:selectedLocationsPanel :pathForm:msgs"
+							icon="pi pi-plus" />
+					</p:panelGrid>
+
+				</p:panel>
+
+
+
+
+				<p:panel id="selectedLocationsPanel" styleClass="selectedLocation"
+					style="width: 400px; margin-left:101px;padding:0px;"
+					header="Selected Locations:">
+
+
+
+					<p:dataTable id="selectedtable"
+						value="#{locationBean.selectedLocations}" var="loc" size="small">
+
+
+						<p:column headerText="Seq" style="width:40px;font-size:12px;">
+							<h:outputText value="#{loc.sequence}" />
+						</p:column>
+
+						<p:column headerText="Location" style="width:40px;font-size:12px;">
+							<h:outputText value="#{loc.locationCode}" />
+						</p:column>
+
+						<p:column headerText="Action"
+							style="width:60px;text-align:center;width:40px;font-size:12px;">
+							<p:commandButton icon="pi pi-trash" title="Remove"
+								styleClass="ui-button-danger ui-button-sm"
+								actionListener="#{locationBean.removeLocation(loc)}"
+								update="selectedtable" process="@this" />
+						</p:column>
+
+					</p:dataTable>
+				</p:panel>
+			</p:panelGrid>
+
+			<p:commandButton value="Save"
+				actionListener="#{PathInfoBean.savePathInfo}" update="@form"
+				icon="pi pi-check" />
+
+			<p:fieldset>
+
+				<!-- path table info  table -->
+				<h:panelGroup>
+					<h:outputText value="No. of Path: #{PathInfoBean.pathInfo.size()}" />
+				</h:panelGroup>
+				<p:dataTable value="#{PathInfoBean.pathInfo}" var="path" 
+					emptyMessage="No path data found" scrollable="true"
+					rowIndexVar="rowIndex" scrollHeight="250"
+					style="font-size:15px; margin-bottom:5px;">
+
+					<p:column headerText="#" style="width:40px; text-align:center;">
+						<h:outputText value="#{rowIndex + 1}" />
+					</p:column>
+
+					<p:column headerText="Path Code" sortBy="#{path.pathCode}">
+						<h:outputText value="#{path.pathCode}" />
+					</p:column>
+
+					<!-- Path Name -->
+					<p:column headerText="Path Name" sortBy="#{path.pathName}">
+						<h:outputText value="#{path.pathName}" />
+
+					</p:column>
+
+					<!-- Category -->
+					<p:column headerText="Category" sortBy="#{path.category}">
+						<h:outputText value="#{path.category}" />
+					</p:column>
+
+					<!-- Plant Code -->
+					<p:column headerText="Plant Code" sortBy="#{path.plantCode}">
+						<h:outputText value="#{path.plantCode}" />
+					</p:column>
+
+					<!-- Locations List -->
+					<p:column headerText="Sequence/Locations">
+
+						<h:panelGroup>
+
+							<ui:repeat value="#{path.locationCode}" var="loc" varStatus="i">
+
+								<h:panelGroup>
+									<div>#{i.index + 1}. #{loc}</div>
+								</h:panelGroup>
+
+							</ui:repeat>
+
+
+						</h:panelGroup>
+
+					</p:column>
+					<!-- <p:column headerText="Delete">
+						<p:commandButton icon="pi pi-trash" type="button"
+							onclick="PF('userCredDialog').show();"
+							styleClass="ui-button-danger">
+							<f:setPropertyActionListener value="#{loc}"
+								target="#{locationBean.selectedLocation}" />
+						</p:commandButton>
+					</p:column> -->
+
+				</p:dataTable>
+
+			</p:fieldset>
+			<style>
+</style>
+		</h:form>
+	</ui:define>
+</ui:composition>

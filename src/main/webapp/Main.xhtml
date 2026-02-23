@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://xmlns.jcp.org/jsf/html"
+	xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+<h:head>
+	<title><ui:insert name="title">VMS</ui:insert></title>
+
+	<style>
+/* TAB MENU */
+body .ui-tabmenu .ui-tabmenu-nav {
+    background: #fff;
+    border: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: nowrap;
+      overflow-x: hidden;
+}
+
+/* TOP BAR */
+.topbar-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 12px;
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    
+}
+
+/* MENU AREA */
+.topbar-left {
+    flex: 1;
+    overflow-x: auto;      /* menu scrolls if needed */
+    overflow-y: hidden;
+    white-space: nowrap;
+}
+
+/* LOGOUT AREA */
+.topbar-right {
+    flex-shrink: 0;
+    align-self: flex-start;   /* moves logout up */
+}
+
+/* LOGOUT BUTTON */
+.logout-btn {
+    background: transparent !important;
+    border: 1px solid #d1d5db !important;
+    color: #374151 !important;
+    font-size: 13px !important;
+    padding: 6px 14px !important;
+    border-radius: 20px !important;
+}
+
+.logout-btn:hover {
+    background: #f3f4f6 !important;
+    border-color: #9ca3af !important;
+    color: #111827 !important;
+}
+
+
+
+
+</style>
+</h:head>
+
+<h:body>
+
+	<div class="topbar-inner">
+
+		<p:tabMenu activeIndex="#{navBean.activeIndex}">
+
+			<p:menuitem value="Location Master" outcome="/LocationMaster"
+				icon="pi pi-map-marker" style="font-size:14px;" />
+
+			<p:menuitem value="Path Master" outcome="/PathMaster"
+				icon="pi pi-share-alt" style="font-size:14px;" />
+
+			<p:menuitem value="Tag Register" outcome="/TagRegister"
+				icon="pi pi-tags" style="font-size:14px;" />
+
+			<p:menuitem value="Camera Config" outcome="/CameraConfig"
+				icon="pi pi-video" style="font-size:14px;" />
+
+			<p:menuitem value="Card Allocation" outcome="/CardAllocation"
+				icon="pi pi-id-card" style="font-size:14px;" />
+
+			<p:menuitem value="Reader Details" outcome="/ReaderDetails"
+				icon="pi pi-server" style="font-size:14px;" />
+<!-- 
+			<p:menuitem value="Dash board" outcome="/DashBoard"
+				icon="pi pi-desktop" style="font-size:14px;" /> -->
+
+		</p:tabMenu>
+		<p:commandButton id="topbar-right" value="Logout" icon="pi pi-power-off"
+			action="#{loginBean.logout}" styleClass="logout-btn" title="Logout" />
+	</div>
+	
+	<div style="padding: 5px;">
+		<ui:insert name="content" />
+	</div>
+</h:body>
+</html>

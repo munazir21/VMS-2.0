@@ -1,0 +1,401 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets" template="Main.xhtml">
+
+
+
+
+
+	<ui:define name="title">Card Allocation</ui:define>
+
+	<ui:define name="content">
+		<!-- 				<h:outputStylesheet library="css" name="Style.css" /> -->
+		<style>
+body .ui-panelgrid .ui-panelgrid-cell {
+	border: none;
+}
+
+.ui-selectonemenu .ui-selectonemenu-label {
+	font-size: 0.8rem;
+	margin-top: -0.3rem;
+}
+
+body .ui-selectonemenu-panel .ui-selectonemenu-items .ui-selectonemenu-item
+	{
+	font-size: 0.8rem;
+}
+
+body .ui-panelgrid .ui-panelgrid-cell {
+	padding: 0px;
+}
+
+body .ui-button.ui-button-text-icon-left .ui-button-text {
+	margin-top: -0.2rem;
+	font-size: 0.8rem;
+}
+
+body .ui-button.ui-button-text-only .ui-button-text {
+	margin-top: -0.2rem;
+	font-size: 0.8rem;
+}
+
+body .ui-tabmenu {
+	overflow: hidden;
+}
+
+body .ui-tabmenu .ui-tabmenu-nav {
+	overflow-x: hidden;
+}
+
+.materialData td {
+	padding: 2px 6px !important;
+	line-height: 1.2;
+}
+
+body .ui-datatable thead th {
+	padding: 1px;
+}
+
+body .ui-panel .ui-panel-titlebar {
+	border: 1px solid #dee2e6;
+	background: #f8f9fa;
+	color: #495057;
+	padding: 1px;
+	font-weight: 700;
+	border-bottom-right-radius: 0;
+	border-bottom-left-radius: 0;
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+}
+
+<!--
+for button -->body .ui-button {
+	background: #2196f3;
+	color: black;
+	border: 1px solid #2196f3;
+	margin: 0;
+	outline: 0 none;
+	border-radius: 4px;
+	transition: background-color .2s, color .2s, border-color .2s,
+		box-shadow .2s, opacity .2s;
+}
+
+.selectPaths.ui-selectonemenu .ui-selectonemenu-label {
+	background: #0d89ec;
+	padding-right: 2.357rem;
+	color: white;
+}
+
+.selectPaths.ui-selectonemenu {
+	vertical-align: middle;
+	border: 1px solid #ced4da;
+	position: relative;
+	padding: 0;
+	transition: background-color .2s, color .2s, border-color .2s,
+		box-shadow .2s, opacity .2s;
+	border-radius: 4px;
+	background: #2196f3;
+}
+</style>
+		<!-- ===== FIXED SIZE CONTAINER (NO SCROLL) ===== -->
+
+		<h:form id="mainForm">
+			<div
+				style="width: 1350px; height: 550px; margin: 0 auto; padding: 8px; box-sizing: border-box; font-family: Arial, sans-serif; font-size: 12px; background: #fafafa; border: 1px solid #ccc;">
+
+				<!-- ===== TITLE ===== -->
+				<h2 style="margin: 0 0 6px 0; font-size: 16px;">Card Allocation</h2>
+				<p:growl id="msgs" showDetail="true" />
+
+				<!-- ===== TOOLBAR ===== -->
+				<div style="display: flex; gap: 8px; margin-bottom: 6px;">
+
+					<!-- CONNECT -->
+					<p:commandButton value="Connect" icon="pi pi-link"
+						style="
+            height:35px;
+            font-size:0.8rem;
+            background:#1E88E5;
+            color:#FFFFFF;
+            border:none;
+        "
+						actionListener="#{ZebraRFID.readerConnect}" update="@form readerStatusPanel" />
+
+					<!-- DISCONNECT -->
+
+					<p:commandButton value="Disconnect" icon="pi pi-times"
+						style="
+            height:35px;
+            font-size:0.8rem;
+            background:#E3F2FD;
+            color:#1E88E5;
+            border:1px solid #90CAF9;
+        "
+						actionListener="#{ZebraRFID.readerDisconnect}" update="@form" />
+
+					<!-- START READING -->
+					<p:commandButton value="Start Reading" icon="pi pi-play"
+						style="
+            height:35px;
+            font-size:0.8rem;
+            background:#26A69A;
+            color:#FFFFFF;
+            border:none;
+        "
+						disabled="#{!ZebraRFID.connectReader1}"
+						actionListener="#{ZebraRFID.startReading}" update="@form" />
+
+					<!-- STOP READING -->
+					<p:commandButton value="Stop Reading" icon="pi pi-stop"
+						style="
+            height:35px;
+            font-size:0.8rem;
+            background:#EF5350;
+            color:#FFFFFF;
+            border:none;
+        "
+						disabled="#{!ZebraRFID.connectReader1}"
+						actionListener="#{ZebraRFID.stopReading}" update="@form" />
+
+				</div>
+
+
+				<!-- ===== STATUS ===== -->
+				<h:panelGroup id="readerStatusPanel"
+					style="margin-bottom:6px; font-weight:600; color:#0d6efd;">
+
+					<h:outputText value="#{ZebraRFID.readerStatusMessage}" />
+
+				</h:panelGroup>
+
+
+				<!-- ===== INPUT SECTION ===== -->
+
+				<p:panel styleClass="excel-panel">
+
+					<p:panelGrid layout="tabular" columns="0"
+						style="width:100%;font-size:15px;">
+						<p:row>
+							<p:column style="width:15rem;">
+								<h:outputText value="Gate Slip " styleClass="excel-label" />
+								<p:inputText value="#{ZebraRFID.vehicleData.gateSlipNo}"
+									styleClass="excel-input"
+									style="margin-left:1rem;width:8rem;height:1.5rem;font-size:0.8rem;"
+									disabled="#{not ZebraRFID.startReadingdisable}">
+									<p:ajax event="keyup" listener="#{ZebraRFID.eventChange()}"
+										delay="500" process="@this"></p:ajax>
+								</p:inputText>
+							</p:column>
+							<p:column style="width:15rem;">
+								<h:outputText value="Type " styleClass="excel-label" />
+								<p:selectOneMenu value="#{ZebraRFID.vehicleData.vehicleType}"
+									styleClass="excel-input"
+									style="margin-left:1rem;width:8rem;height:1.5rem;font-size:0.8rem;"
+									disabled="#{not ZebraRFID.startReadingdisable}">
+									<f:selectItem itemLabel="Select One" itemValue="" />
+									<f:selectItem itemLabel="LOADING" itemValue="LOADING" />
+									<f:selectItem itemLabel="UNLOADING" itemValue="UNLOADING" />
+									<f:selectItem itemLabel="TRANSFER" itemValue="TRANSFER" />
+									<p:ajax event="change" listener="#{ZebraRFID.eventChange()}"
+										delay="500" process="@this"></p:ajax>
+								</p:selectOneMenu>
+							</p:column>
+							<p:column style="width:15rem;">
+								<h:outputText value="Plant " styleClass="excel-label" />
+								<p:selectOneMenu value="#{ZebraRFID.vehicleData.plantCode}"
+									styleClass="excel-input"
+									style="margin-left:1rem;width:8rem;height:1.5rem;font-size:0.8rem;"
+									disabled="#{not ZebraRFID.startReadingdisable}">
+									<f:selectItem itemLabel="Select One" itemValue="" />
+									<f:selectItems value="#{ZebraRFID.plantList}" var="p"
+										itemLabel="#{p.plantCode}" itemValue="#{p.plantCode}" />
+									<p:ajax event="change" listener="#{ZebraRFID.eventChange()}"
+										delay="500" process="@this"></p:ajax>
+								</p:selectOneMenu>
+							</p:column>
+							<p:column style="width:15rem;">
+								<p:commandButton value="Fetch" styleClass="excel-button"
+									actionListener="#{ZebraRFID.fetchDetailss}"
+									style="font-size:0.8rem;" update="@form" process="@this"
+									partialSubmit="true"
+									disabled="#{not ZebraRFID.startReadingdisable}" />
+							</p:column>
+						</p:row>
+					</p:panelGrid>
+				</p:panel>
+
+
+				<!-- ===== SUMMARY ===== -->
+				<p:panel var="material" header="vehicel Details"
+					style="
+             padding:10px;
+             margin-bottom:8px;
+             font-size:12px;
+             background:#f9fbff;
+             border:1px solid #d6e0f0;
+         ">
+
+					<p:row>
+
+						<p:column style="width:15rem;">
+							<h:outputText value="Material" styleClass="vehicleInput"
+								style="margin-left:1rem;width:8rem;height:1.5rem;font-size:0.8rem;" />
+							<h:outputText value="#{material.MATNR}"
+								style="font-weight:bold;color:#6f42c1; margin-left:1rem;width:8rem;height:1.5rem;font-size:0.8rem;" />
+
+						</p:column>
+						<p:column style="width:15rem;">
+							<h:outputText value="Material Code" styleClass="vehicleInput"
+								style="margin-left:1rem;width:8rem;height:1.5rem;font-size:0.8rem;" />
+							<h:outputText value="#{ZebraRFID.apiResponse.MATERIAL}"
+								style="font-weight:bold;color:#6f42c1; margin-left:1rem;width:8rem;height:1.5rem;font-size:0.8rem;" />
+						</p:column>
+						<p:column style="width:15rem;">
+							<h:outputText value="Vehicle No" styleClass="vehicleInput"
+								style="margin-left:1rem;width:8rem;height:1.5rem;font-size:0.8rem;" />
+							<h:outputText value="#{ZebraRFID.apiResponse.VEHICLE}"
+								style="font-weight:bold;color:#f1c40f;  margin-left:1rem;width:8rem;height:1.5rem;font-size:0.8rem;" />
+						</p:column>
+
+						<p:column style="width:15rem;">
+
+							<h:outputText value="Driver Name" styleClass="vehicleInput"
+								style="margin-left:1rem;font-size:0.8rem;" />
+
+							<p:inputText value="#{ZebraRFID.apiResponse.DRIVERNAME}"
+								disabled="#{not ZebraRFID.apiResponseFetched 
+                    or not ZebraRFID.enableDriverInput}"
+								placeholder="Enter Driver Name"
+								style="margin-left:1rem;
+               width:8rem;
+               height:1.5rem;
+               font-size:0.8rem;" />
+
+						</p:column>
+
+					</p:row>
+				</p:panel>
+
+				<!-- ===== MATERIAL TABLE ===== -->
+				<p:panel header="Material Details"
+					style="padding:4px;font-size:11px; height:10px; width:850px; margin-left:280px">
+
+					<p:dataTable value="#{ZebraRFID.apiResponse.TJ_DELIVERY}"
+						var="item" style="width:100%; font-size:11px;"
+						rowStyleClass="materialData">
+
+						<p:column headerText="Mat Code" style="width:15%;">
+							<h:outputText value="#{item.MATNR}" style="margin-left:4px;" />
+						</p:column>
+
+						<p:column headerText="Material" style="width:15%;">
+							<h:outputText value="#{item.MAKTX}" style="margin-left:4px;" />
+						</p:column>
+
+						<p:column headerText="Qty" style="width:15%; ">
+							<h:outputText value="#{item.LFIMG}" />
+						</p:column>
+
+						<p:column headerText="Unit" style="width:20%;">
+							<h:outputText value="#{item.MEINS}" />
+						</p:column>
+
+					</p:dataTable>
+
+
+				</p:panel>
+
+
+
+				<!-- ===== LEFT : ACTION PANEL ===== -->
+				<p:panel header="Card Status"
+					style="
+        position: fixed;
+        top: 333px;
+        left: 34px;
+        width: 260px;
+        padding: 6px;
+        z-index: 1000;
+    ">
+
+
+
+
+					<p:selectOneMenu class="selectPaths"
+						style="
+                            width:100%;
+                            height:28px;
+                            font-size:0.85rem;
+                         "
+						filter="true" filterMatchMode="contains"
+						value="#{ZebraRFID.selectPath}">
+						<f:selectItem itemLabel="-- Select Location --" itemValue=""
+							noSelectionOption="true" />
+						<f:selectItems value="#{ZebraRFID.allPathInfo}" var="path"
+							itemLabel="#{path.pathCode}" itemValue="#{loc.pathName}" />
+					</p:selectOneMenu>
+
+
+
+					<p:commandButton value="Allocate" icon="pi pi-check-circle"
+						style="
+                            width:100%;
+                            height:28px;
+                            font-size:0.85rem;
+                            margin-top:12px;
+                         "
+						actionListener="#{ZebraRFID.allocate}" update="@form" />
+
+				</p:panel>
+				<!-- ===== RIGHT : STATUS TABLE ===== -->
+				<p:panel header="Card Status"
+					style="
+        position: absolute;
+       top: 475px;
+        left: 35px;
+        width: 260px;
+        padding: 6px;
+        z-index: 1000;
+    ">
+
+					<p:dataTable value="" var="loc"
+						style="
+                        width:100%;
+                        font-size:0.5rem;"
+						emptyMessage="No locations found">
+
+						<p:column headerText="Location"
+							style=" height:12px;  width:25%; text-align:left;">
+							<h:outputText value="" />
+						</p:column>
+
+						<p:column headerText="Status"
+							style="width:35%; text-align:center; height:12px;">
+							<h:outputText value=""
+								style="
+                                font-weight:bold;
+                                
+                              " />
+						</p:column>
+
+					</p:dataTable>
+
+				</p:panel>
+
+			</div>
+
+
+
+
+		</h:form>
+
+
+
+	</ui:define>
+</ui:composition>

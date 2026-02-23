@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets" template="Main.xhtml">
+
+	<ui:define name="title">Camera Info</ui:define>
+
+	<ui:define name="content">
+		<h:form>
+			<p:growl id="growl" showDetail="true" />
+			<div>
+				<p:fieldset legend="Camera Info">
+					<p:panelGrid columns="4">
+						<h:outputText value="CamCode" />
+						<p:inputText id="camCode"
+							value="#{cameraBean.cameraModel.camCode}" />
+
+						<h:outputText value="Active" />
+						<p:selectOneMenu value="#{cameraBean.cameraModel.active}">
+							<f:selectItem itemLabel="Select" itemValue="" />
+							<f:selectItem itemLabel="Yes" itemValue="true" />
+							<f:selectItem itemLabel="No" itemValue="false" />
+						</p:selectOneMenu>
+						<h:outputText value="IP" />
+						<p:inputText id="ip" value="#{cameraBean.cameraModel.ip}" />
+
+						<h:outputText value="Location Code" />
+						<p:inputText id="locationCode"
+							value="#{cameraBean.cameraModel.locationCode}" />
+
+						<h:outputText value="Description" />
+						<p:inputText id="description"
+							value="#{cameraBean.cameraModel.description}" />
+
+						<h:outputText value="User ID" />
+						<p:inputText id="userid" value="#{cameraBean.cameraModel.userId}" />
+
+						<h:outputText value="Password" />
+						<p:inputText id="password"
+							value="#{cameraBean.cameraModel.password}" />
+
+						<p:commandButton value="SAVE"
+							actionListener="#{cameraBean.saveCameraInfo}" icon="pi pi-plus"
+							update="@form growl" />
+
+						<p:commandButton value="CLEAR" icon="pi pi-pencil" />
+
+					</p:panelGrid>
+				</p:fieldset>
+				`
+
+			</div>
+
+			<p:dataTable value="#{cameraBean.cameraInfo}" var="camera"
+				style="margin-top:20px" scrollable="true" scrollHeight="250"
+				rowIndexVar="rowIndex">
+
+				<p:column headerText="#" style="width:40px; text-align:center;">
+					<h:outputText value="#{rowIndex + 1}" />
+				</p:column>
+
+				<p:column headerText="CamCode">
+					<h:outputText value="#{camera.camCode}" />
+				</p:column>
+
+				<p:column headerText="Active">
+					<h:outputText value="#{camera.active}" />
+				</p:column>
+
+				<p:column headerText="IP">
+					<h:outputText value="#{camera.ip}" />
+				</p:column>
+
+				<p:column headerText="Location Code">
+					<h:outputText value="#{camera.locationCode}" />
+				</p:column>
+
+				<p:column headerText="Description">
+					<h:outputText value="#{camera.description}" />
+				</p:column>
+
+				<p:column headerText="Actions"
+					style="text-align:center; width:150px;">
+
+					<!-- Edit Button -->
+					<p:commandButton value="Edit" icon="pi pi-pencil"
+						styleClass="ui-button-info ui-button-sm"
+						actionListener="#{cameraBean.prepareEdit(camera)}"
+						oncomplete="PF('editDialogWidget').show()" />
+
+					<!-- Delete Button -->
+					<p:commandButton value="Delete" icon="pi pi-trash"
+						actionListener="#{cameraBean.deleteCamera(camera.camCode)}"
+						update="@form"
+						onclick="return confirm('Are you sure you want to delete this record?');" />
+
+				</p:column>
+			</p:dataTable>
+		</h:form>
+	</ui:define>
+
+</ui:composition>
