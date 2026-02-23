@@ -17,29 +17,49 @@
 					<h:outputText value="Location Code" />
 					<p:inputText id="code"
 						value="#{locationBean.location.locationCode}" required="true"
-						requiredMessage="locationCode Can not be Blank" />
+						requiredMessage="Location Code is required" maxlength="20">
+
+						<f:validateRegex pattern="^[A-Za-z0-9_-]+$" />
+					</p:inputText>
 
 					<h:outputText value="Location Name" />
 					<p:inputText id="name" value="#{locationBean.location.location}"
-						required="true" requiredMessage="locationName  can not be blank" />
+						required="true" requiredMessage="Location Name is required"
+						maxlength="100" />
 
 					<h:outputText value="IP Address" />
 					<p:inputText id="ip" value="#{locationBean.location.ipAddress}"
-						required="true" requiredMessage="ipAddress  can not be blank" />
+						required="true" requiredMessage="IP Address is required">
+
+						<f:validateRegex
+							pattern="^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(\.|$)){4}$" />
+					</p:inputText>
 
 					<h:outputText value="Reader No" />
-					<p:inputText id="reader" value="#{locationBean.location.readerNo}" />
+					<p:inputNumber id="reader"
+						value="#{locationBean.location.readerNo}" minValue="1"
+						maxValue="100" />
 
 					<h:outputText value="Antenna No" />
-					<p:inputText id="antena" value="#{locationBean.location.antenaNo}"
-						required="true" requiredMessage="antena can not be black" />
+					<p:inputNumber id="antena"
+						value="#{locationBean.location.antenaNo}" required="true"
+						requiredMessage="Antenna Number is required" minValue="2"
+						maxValue="8" />
 
 					<p:commandButton value="Save" action="#{locationBean.saveLocation}"
 						process="@form" update="@form growl" icon="pi pi-check" />
-					<p:commandButton value="Clear"
-						actionListener="#{locationBean.clear}" update="@form"
-						icon="pi pi-times" style="margin-left:10px;" />
 
+					<!-- 
+    Clear button:
+    - action: calls clear() method to reset the bean object
+    - process="@this": prevents processing the entire form
+    - immediate="true": skips validation phase
+    - resetValues="true": clears submitted values and validation errors from UI components
+    - update="@form": refreshes the whole form after clearing
+-->
+					<p:commandButton value="Clear" action="#{locationBean.clear}"
+						process="@this" immediate="true" resetValues="true" update="@form"
+						icon="pi pi-times" style="margin-left:10px;" />
 				</p:panelGrid>
 
 
@@ -47,12 +67,14 @@
 
 			</p:fieldset>
 			<p:fieldset>
-			<h:panelGroup><h:outputText value="No. of Path: #{locationBean.locations.size()}"/></h:panelGroup>
+				<h:panelGroup>
+					<h:outputText value="No. of Path: #{locationBean.locations.size()}" />
+				</h:panelGroup>
 				<p:dataTable value="#{locationBean.locations}" var="loc" rows="30"
 					scrollable="true" scrollHeight="250"
 					style="margin-top:1rem; border:1px solid #ccc;"
 					rowIndexVar="rowIndex">
-					
+
 					<p:column headerText="#" style="width:40px; text-align:center;">
 						<h:outputText value="#{rowIndex + 1}" />
 					</p:column>
@@ -82,7 +104,8 @@
 							onclick="PF('userCredDialog').show();"
 							styleClass="ui-button-danger">
 							<f:setPropertyActionListener value="#{loc}"
-								target="#{locationBean.selectedLocation}" />
+								target="#{locationBean.selectedLocation}" immediate="true" />
+
 						</p:commandButton>
 					</p:column>
 

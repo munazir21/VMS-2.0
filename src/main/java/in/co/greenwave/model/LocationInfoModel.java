@@ -58,24 +58,17 @@ public class LocationInfoModel implements Serializable {
 		// TODO Auto-generated constructor stub
 	}
 
-    public void clear() {
-        locationCode = "";
-        location = "";
-        ipAddress = "";
-        readerNo = null;
-        antenaNo = 0;
-        selected = null;
-    }
+	/*
+	 * public void clear() { locationCode = ""; location = ""; ipAddress = "";
+	 * readerNo = null; antenaNo = 2; selected = null; }
+	 */
 
-    public void edit(LocationInfoModel li) {
-        this.selected = li;
-        this.locationCode = li.getLocationCode();
-        this.location = li.getLocation();
-        this.ipAddress = li.getIpAddress();
-        this.readerNo = li.getReaderNo();
-        this.antenaNo = li.getantenaNo();
-        this.locationType = li.getLocationType();
-    }
+	/*
+	 * public void edit(LocationInfoModel li) { this.selected = li;
+	 * this.locationCode = li.getLocationCode(); this.location = li.getLocation();
+	 * this.ipAddress = li.getIpAddress(); this.readerNo = li.getReaderNo();
+	 * this.antenaNo = li.getantenaNo(); this.locationType = li.getLocationType(); }
+	 */
 
     public void delete(LocationInfoModel li) {
         locationList.remove(li);
