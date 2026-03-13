@@ -1,22 +1,40 @@
 package in.co.greenwave.service;
 
-import java.util.List;
-
 import in.co.greenwave.dao.TagRegisterDao;
-import in.co.greenwave.model.CameraInfoModel;
 
 public class TagRegisterService {
 
-	private TagRegisterDao tagdao = new TagRegisterDao();
+    private TagRegisterDao tagdao = new TagRegisterDao();
 
-	public boolean registerCard(String Data, String tag) {
-		// TagRegisterDao tagdao2 = tagdao;
-		boolean tagAlreadyRegistered = tagdao.isTagAlreadyRegistered(Data, tag);
-		return tagAlreadyRegistered;
-	}
+    public boolean registerTag(String rfidTag, String createdBy) {
+        return tagdao.insertTag(rfidTag, createdBy);
+    }
 
-	public boolean registerTag(String rfidTag) {
-		// TODO Auto-generated method stub
-		return false;
-	}
+    public boolean isTagAlreadyRegistered(String rfidTag) {
+        return tagdao.isTagAlreadyRegistered(rfidTag);
+    }
+    
+ 
+    
+    public String processTag(String rfidTag, String createdBy) {
+
+        // check if already registered
+        if (tagdao.isTagAlreadyRegistered(rfidTag)) {
+            return "EXISTS";
+        }
+
+        // register tag
+        boolean saved = tagdao.insertTag(rfidTag, createdBy);
+
+        if (saved) {
+            return "REGISTERED";
+        }
+
+        return "ERROR";
+    }
+
+    public boolean isTagValid(String tag){
+    	System.out.println("tagservice"+tag);
+        return tagdao.isTagExists(tag);
+    }
 }

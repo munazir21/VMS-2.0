@@ -27,7 +27,7 @@ public class AuthFilters  implements Filter {
             return;
         }
 
-        HttpSession session = req.getSession(true);
+        HttpSession session = req.getSession(false);
         boolean loggedIn = false;
 
         if (session != null) {

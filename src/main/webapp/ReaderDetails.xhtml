@@ -8,41 +8,234 @@
 
 	<ui:define name="title">ReaderDetails</ui:define>
 
+	<ui:define name="title">Reader Dashboard</ui:define>
+
 	<ui:define name="content">
 
-		<h:form>
-			<p:growl id="msgs" showDetail="true" />
-			<div style="display: flex; gap: 20px;">
-				<p:commandButton value="Connect"
-					actionListener="#{ZebraRFID.connectReader}" update="@form" />
+		<h:form id="mainForm">
 
-				<p:commandButton value="Disconnect"
-					actionListener="#{ZebraRFID.disconnectReader}"
-					update="@form readerStatusPanel" />
-			
-			</div>
-			<div>
-				<p:card id="readerStatusPanel"
-					style="max-width:350px; margin-top:15px;">
+			<p:panel header="Zebra RFID Reader Details">
 
-					<f:facet name="header">
-						<h:outputText value="Reader Status" />
-					</f:facet>
+				<p:dataTable value="#{readerBean.readerList}" var="r"
+					styleClass="reader-table" rows="10" responsiveLayout="scroll">
 
-					<p:badge value="🟢"
-						rendered="#{ZebraRFID.readerStatusMessage.contains('Connected')}"
-						styleClass="bg-green-500 text-white" />
+					<p:column headerText="Reader Name">
+						<h:outputText value="#{r.readerName}" />
+					</p:column>
 
-					<p:badge value="🔴"
-						rendered="#{ZebraRFID.readerStatusMessage.contains('Failed') or 
-                         ZebraRFID.readerStatusMessage.contains('Disconnected')}"
-						styleClass="bg-red-500 text-white" />
-						<div style="margin-top: 10px; font-size: 15px;">
-						#{ZebraRFID.readerStatusMessage}</div>
-				</p:card>
+					<p:column headerText="Model">
+						<h:outputText value="#{r.readerModel}" />
+					</p:column>
 
-			</div>
+					<p:column headerText="IP Address">
+						<h:outputText value="#{r.readerIP}" />
+					</p:column>
 
+					<p:column headerText="Port">
+						<h:outputText value="#{r.readerPort}" />
+					</p:column>
+
+					<p:column headerText="Location">
+						<h:outputText value="#{r.readerLocation}" />
+					</p:column>
+
+					<p:column headerText="Type">
+						<h:outputText value="#{r.readerType}" />
+					</p:column>
+
+					<p:column headerText="Antennas">
+						<h:outputText value="#{r.noOfAntennas}" />
+					</p:column>
+
+					<p:column headerText="Power">
+						<h:outputText value="#{r.transmitPower}" />
+					</p:column>
+
+					<p:column headerText="Firmware">
+						<h:outputText value="#{r.firmwareVersion}" />
+					</p:column>
+
+					<p:column headerText="MAC Address">
+						<h:outputText value="#{r.macAddress}" />
+					</p:column>
+
+					<p:column headerText="Installation Date">
+						<h:outputText value="#{r.installationDate}">
+							<f:convertDateTime pattern="dd-MM-yyyy" />
+						</h:outputText>
+					</p:column>
+
+
+
+					<!-- <p:column headerText="Created Time">
+<h:outputText value="#{r.createdTime}">
+<f:convertDateTime pattern="dd-MM-yyyy HH:mm"/>
+</h:outputText>
+</p:column>
+ -->
+					<p:column headerText="Status">
+						<h:outputText value="#{r.status == 1 ? 'ACTIVE' : 'INACTIVE'}"
+							style="color:white;
+       background:#{r.status == 1 ? '#28a745' : '#dc3545'};
+       padding:4px 10px;
+       border-radius:4px;" />
+
+					</p:column>
+					<p:column headerText="Action" style="width:150px">
+
+						<!-- EDIT BUTTON -->
+						<!-- process="@this"
+                 Only this button is sent to the server.
+                 Other form inputs are NOT validated.
+                 Prevents errors like selectedReader null -->
+
+						<!--                  /*
+EDIT BUTTON FLOW
+
+1. User clicks Edit button
+2. process="@this" sends only button to server
+3. editReader(r) method executes
+4. selectedReader = clicked row
+5. update="editDialog" refreshes dialog component
+6. oncomplete="PF('editReaderDialog').show()" opens dialog
+7. Dialog fields show selectedReader values
+*/ -->
+						<p:commandButton icon="pi pi-pencil" title="Edit"
+							actionListener="#{readerBean.editReader(r)}"
+							update=":mainForm:editDialog" process="@this"
+							oncomplete="PF('editReaderDialog').show()"
+							styleClass="ui-button-warning ui-button-sm" />
+
+						<!-- DELETE BUTTON -->
+
+						<p:commandButton icon="pi pi-trash" title="Delete"
+							actionListener="#{readerBean.deleteReader(r)}" update="@form"
+							process="@this" styleClass="ui-button-danger ui-button-sm"
+							style="margin-left:5px" />
+					</p:column>
+				</p:dataTable>
+				<p:commandButton value="Add Reader" icon="pi pi-plus"
+					onclick="PF('addReaderDialog').show();" type="button"
+					style="margin-bottom:10px" />
+			</p:panel>
+
+			<p:dialog header="Add RFID Reader" widgetVar="addReaderDialog"
+				modal="true" width="500">
+
+				<h:panelGrid columns="2" cellpadding="5">
+
+					<h:outputText value="Reader Name" />
+					<p:inputText value="#{readerBean.newReader.readerName}"
+						required="true" />
+
+					<h:outputText value="Model" />
+					<p:inputText value="#{readerBean.newReader.readerModel}" required="true"/>
+
+					<h:outputText value="IP Address" />
+					<p:inputText value="#{readerBean.newReader.readerIP}" required="true"/>
+
+					<h:outputText value="Port" />
+					<p:inputText value="#{readerBean.newReader.readerPort}" required="true" />
+
+					<h:outputText value="Location" />
+					<p:inputText value="#{readerBean.newReader.readerLocation}" required="true"/>
+
+					<h:outputText value="Type" />
+					<p:inputText value="#{readerBean.newReader.readerType}" />
+
+					<h:outputText value="Antennas" />
+					<p:inputText value="#{readerBean.newReader.noOfAntennas}" />
+
+					<h:outputText value="Power" />
+					<p:inputText value="#{readerBean.newReader.transmitPower}" />
+
+					<h:outputText value="Firmware" />
+					<p:inputText value="#{readerBean.newReader.firmwareVersion}" />
+
+					<h:outputText value="MAC Address" />
+					<p:inputText value="#{readerBean.newReader.macAddress}" />
+
+					<h:outputText value="Installation Date" />
+					<p:calendar value="#{readerBean.newReader.installationDate}"
+						pattern="dd-MM-yyyy" />
+
+					<h:outputText value="Status" />
+					<p:selectOneMenu value="#{readerBean.newReader.status}">
+						<f:selectItem itemLabel="ACTIVE" itemValue="1" />
+						<f:selectItem itemLabel="INACTIVE" itemValue="0" />
+					</p:selectOneMenu>
+
+				</h:panelGrid>
+
+				<br />
+
+				<p:commandButton value="Save" icon="pi pi-check"
+					actionListener="#{readerBean.saveReader}" update="@form"
+					oncomplete="PF('addReaderDialog').hide()" />
+
+			</p:dialog>
+			<p:dialog header="Edit Reader" widgetVar="editReaderDialog"
+				id="editDialog" modal="true" width="500">
+<p:messages id="msgs" showDetail="true" autoUpdate="true"/>
+				<h:panelGrid columns="2" cellpadding="5">
+
+					<h:outputText value="Reader Name" />
+					<p:inputText value="#{readerBean.selectedReader.readerName}" />
+
+					<h:outputText value="Model" />
+					<p:inputText value="#{readerBean.selectedReader.readerModel}" />
+
+					<h:outputText value="IP Address" />
+					<p:inputText value="#{readerBean.selectedReader.readerIP}" required="true"/>
+
+					<h:outputText value="Port" />
+					<p:inputText value="#{readerBean.selectedReader.readerPort}" />
+
+					<h:outputText value="Location" />
+					<p:inputText value="#{readerBean.selectedReader.readerLocation}" />
+
+					<h:outputText value="Type" />
+					<p:inputText value="#{readerBean.selectedReader.readerType}" />
+
+					<h:outputText value="Antennas" />
+					<p:inputText value="#{readerBean.selectedReader.noOfAntennas}" />
+
+					<h:outputText value="Power" />
+					<p:inputText value="#{readerBean.selectedReader.transmitPower}" />
+
+					<h:outputText value="Firmware" />
+					<p:inputText value="#{readerBean.selectedReader.firmwareVersion}" />
+
+					<h:outputText value="MAC Address" />
+					<p:inputText value="#{readerBean.selectedReader.macAddress}" />
+
+					<h:outputText value="Installation Date" />
+					<p:calendar value="#{readerBean.selectedReader.installationDate}"
+						pattern="dd-MM-yyyy" />
+
+					<h:outputText value="Status" />
+					<p:selectOneMenu value="#{readerBean.selectedReader.status}">
+						<f:selectItem itemLabel="ACTIVE" itemValue="1" />
+						<f:selectItem itemLabel="INACTIVE" itemValue="0" />
+					</p:selectOneMenu>
+
+				</h:panelGrid>
+
+				<br />
+
+				<p:commandButton value="Update"
+                 action="#{readerBean.updateReader}"
+                 update="@form"
+                 immediate="true"
+                 oncomplete="PF('editReaderDialog').hide()"/>
+			</p:dialog>
 		</h:form>
+
+		<style>
+html {
+	font-size: 12px !important;
+}
+</style>
+
 	</ui:define>
 </ui:composition>

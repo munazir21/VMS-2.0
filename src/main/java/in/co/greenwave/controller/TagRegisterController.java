@@ -65,41 +65,68 @@ public class TagRegisterController implements Serializable {
 	}
 	
 	
+	public void insertTag() {
+
+	    String rfidTag = readerManager.getLastTag();
+
+	    if (rfidTag == null || rfidTag.isEmpty()) {
+	        FacesContext.getCurrentInstance().addMessage(null,
+	            new FacesMessage(
+	                FacesMessage.SEVERITY_WARN,
+	                "No Card",
+	                "Please scan a card first"
+	            )
+	        );
+	        return;
+	    }
+
+	    
+	    String userName = (String) FacesContext.getCurrentInstance()
+                .getExternalContext()
+                .getSessionMap()
+                .get("LOGGED_USER");
+
+
+	    boolean inserted = tagRegisterService.registerTag(rfidTag, userName);
+
+	    if (inserted) {
+	        FacesContext.getCurrentInstance().addMessage(null,
+	            new FacesMessage(
+	                FacesMessage.SEVERITY_INFO,
+	                "Success",
+	                "Card registered successfully"
+	            )
+	        );
+	    } else{
+	        FacesContext.getCurrentInstance().addMessage(null,
+	            new FacesMessage(
+	                FacesMessage.SEVERITY_WARN,
+	                "Already Registered",
+	                "Card is already registered"
+	            )
+	        );
+	    }
+	}
 	
-	 public void insertTag() {
-
-	        String rfidTag = readerManager.getLastTag();
-
-	        if (rfidTag == null || rfidTag.isEmpty()) {
-	            FacesContext.getCurrentInstance().addMessage(null,
-	                new FacesMessage(
-	                    FacesMessage.SEVERITY_WARN,
-	                    "No Card",
-	                    "Please scan a card first"
-	                )
-	            );
-	            return;
-	        }
-
-	        boolean inserted = tagRegisterService.registerTag(rfidTag);
-
-	        if (inserted) {
-	            FacesContext.getCurrentInstance().addMessage(null,
-	                new FacesMessage(
-	                    FacesMessage.SEVERITY_INFO,
-	                    "Success",
-	                    "Card registered successfully"
-	                )
-	            );
-	        } else {
-	            FacesContext.getCurrentInstance().addMessage(null,
-	                new FacesMessage(
-	                    FacesMessage.SEVERITY_WARN,
-	                    "Already Registered",
-	                    "Card is already registered"
-	                )
-	            );
-	        }
-	 }
+	
+	/*
+	 * public void insertTag() {
+	 * 
+	 * String rfidTag = readerManager.getLastTag();
+	 * 
+	 * if (rfidTag == null || rfidTag.isEmpty()) {
+	 * FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(
+	 * FacesMessage.SEVERITY_WARN, "No Card", "Please scan a card first" ) );
+	 * return; }
+	 * 
+	 * boolean inserted = tagRegisterService.registerTag(rfidTag);
+	 * 
+	 * if (inserted) { FacesContext.getCurrentInstance().addMessage(null, new
+	 * FacesMessage( FacesMessage.SEVERITY_INFO, "Success",
+	 * "Card registered successfully" ) ); } else {
+	 * FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(
+	 * FacesMessage.SEVERITY_WARN, "Already Registered",
+	 * "Card is already registered" ) ); } }
+	 */
 	
 }

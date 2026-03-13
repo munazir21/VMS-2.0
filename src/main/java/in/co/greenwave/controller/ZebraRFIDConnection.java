@@ -60,6 +60,7 @@ import com.mot.rfid.api3.TagData;
 import com.mot.rfid.api3.TagStorageSettings;
 import com.mot.rfid.api3.TriggerInfo;
 
+import in.co.greenwave.dao.TagRegisterDao;
 import in.co.greenwave.model.GateApiModel;
 import in.co.greenwave.model.GateApiModel.MultiMaterialDetail;
 import in.co.greenwave.model.PathInfoModel;
@@ -67,6 +68,8 @@ import in.co.greenwave.model.PlantModel;
 import in.co.greenwave.model.VehicleDataModel;
 import in.co.greenwave.service.CardAllocationService;
 import in.co.greenwave.service.PathInfoService;
+import in.co.greenwave.service.TagRegisterService;
+import in.co.greenwave.utility.CardStatusModel;
 import in.co.greenwave.utility.PropertyLoader;
 import in.co.greenwave.utility.ReaderManager;
 
@@ -105,8 +108,23 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 	private String sapUserId = PropertyLoader.get("sap.user.id");
 	private String sapUserPass = PropertyLoader.get("sap.user.password");
 	private String sapApi = PropertyLoader.get("sap.entry.api");
+	private TagRegisterService tagService = new TagRegisterService();
 
 	ANTENNA_EVENT_TYPE s;
+
+	private List<CardStatusModel> cardStatusList;
+
+	public List<CardStatusModel> getCardStatusList() {
+		return cardStatusList;
+	}
+
+	public String getSelectedPath() {
+		return selectedPath;
+	}
+
+	public void setSelectedPath(String selectedPath) {
+		this.selectedPath = selectedPath;
+	}
 
 	private String readerIp = PropertyLoader.get("rfid.reader.ip");
 	// private boolean connected = false;
@@ -134,28 +152,32 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 	private static boolean connectReader1;
 	private boolean connectionStatus;
 	private boolean startReadingdisable;
-
 	int port = 5084;
 
-	
 	@ManagedProperty("#{readerManager}")
 	private ReaderManager readerManager;
-	
-	
-	
-	
-	
+	private String tag;
+
+	public String getTag() {
+		return tag;
+	}
+
+	public void setTag(String tag) {
+		this.tag = tag;
+	}
+
 	public ReaderManager getReaderManager() {
 		return readerManager;
 	}
+
 	public void setReaderManager(ReaderManager readerManager) {
 		this.readerManager = readerManager;
 	}
-	
-	
+
 	public boolean isApiResponseFetched() {
-	    return apiResponseFetched;
+		return apiResponseFetched;
 	}
+
 	public boolean isEnableDriverInput() {
 		return enableDriverInput;
 	}
@@ -196,8 +218,6 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 		return connected;
 	}
 
-	
-	
 	// ===== Getter & Setter =====
 	public VehicleDataModel getVehicleData() {
 		return vehicleData;
@@ -309,7 +329,7 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 				connected = false;
 				System.out.println("Reader disconnected on page refresh.");
 			}
-			stopContinuousPing(); 
+			stopContinuousPing();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -321,8 +341,12 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 		System.out.println("connectReader1     " + connectReader1);
 
 		connectReader1 = false;
-
+		plantList = cardService.getAllPlantCode();
 		allPathInfo = pathservice.findAllPathInfo();
+
+		List<PathInfoModel> pathsByEntryGate = pathservice.getPathsByEntryGate("MAIN_GATE");
+
+		System.out.println("pathsByEntryGatepathsByEntryGate" + pathsByEntryGate);
 		// connected = true;
 		// System.out.println("plant code" + plantList);
 	}
@@ -344,28 +368,150 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 		}
 	}
 
+	/*
+	 * public void allocate() { System.out.println("Selected Path Name = " +
+	 * selectedPath); System.out.println("apiResponse-------------------------" +
+	 * apiResponse.getDRIVERNAME() + "    " + apiResponse.getGATESLIP() + "" +
+	 * apiResponse.getVEHTYPE()); }
+	 */
 	public void allocate() {
-		System.out.println("Selected Path Name = " + selectedPath);
-		System.out.println("apiResponse-------------------------" + apiResponse.getDRIVERNAME() + "    "
-				+ apiResponse.getGATESLIP() + "" + apiResponse.getVEHTYPE());
+
+		/*
+		 * String userName = (String)
+		 * FacesContext.getCurrentInstance().getExternalContext().getSessionMap()
+		 * .get("username"); System.out.println("userName"+userName);
+		 */
+
+		String lastTag = readerManager.getLastTag();
+		System.out.println("lastTaglastTag" + lastTag);
+		boolean active = tagService.isTagValid(lastTag);
+		System.out.println("activeactive" + active);
+		if (active) {
+
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN,
+					"Card Already Active", "This RFID card already has an assigned path"));
+
+			return;
+		}
+		System.out.println("lastTaglastTag" + lastTag);
+		String user = (String) FacesContext.getCurrentInstance().getExternalContext().getSessionMap()
+				.get("LOGGED_USER");
+		List<CardStatusModel> cardStatus = cardService.getCardStatus(lastTag);
+		System.out.println("cardStatuscardStatus" + cardStatus.toString());
+		System.out.println();
+		try {
+
+			if (apiResponse == null) {
+
+				FacesContext.getCurrentInstance().addMessage(null,
+						new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "Fetch vehicle details first"));
+
+				return;
+			}
+
+			if (selectedPath == null || selectedPath.isEmpty()) {
+
+				FacesContext.getCurrentInstance().addMessage(null,
+						new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "Please select path"));
+				return;
+			}
+			String rfidTag = lastTag;
+
+			System.out.println("allocation card" + rfidTag);
+
+			/*
+			 * if (rfidTag == null || rfidTag.isEmpty()) { rfidTag = "MANUAL_TAG"; }
+			 */
+
+			if (rfidTag == null || rfidTag.isEmpty()) {
+
+				FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR,
+						"RFID Missing", "Please scan RFID tag before allocation"));
+
+				return;
+			}
+			String unit = "KG";
+
+			if (apiResponse.getTJ_DELIVERY() != null && !apiResponse.getTJ_DELIVERY().isEmpty()) {
+
+				unit = apiResponse.getTJ_DELIVERY().get(0).getMEINS();
+			}
+
+			// ⭐ GET PLANT CODE FROM UI MODEL
+			String plantCode = vehicleData.getPlantCode();
+
+			System.out.println("Plant Code = " + plantCode);
+
+			boolean saved = cardService.allocateCard(apiResponse, rfidTag, selectedPath, unit,
+					vehicleData.getPlantCode(), user);
+			List<MultiMaterialDetail> materials = apiResponse.getTJ_DELIVERY();
+
+			// save materials to DB
+			cardService.saveMaterialDetails(apiResponse.getGATESLIP(), materials);
+			if (saved) {
+
+				FacesContext.getCurrentInstance().addMessage(null,
+						new FacesMessage(FacesMessage.SEVERITY_INFO, "Success", "Card Allocated Successfully"));
+				// ⭐ CLEAR FORM DATA
+				vehicleData = new VehicleDataModel();
+				selectedPath = null;
+				apiResponse = null;
+				apiResponseFetched = false;
+				enableDriverInput = false;
+				cardNumber = null;
+
+			} else {
+
+				FacesContext.getCurrentInstance().addMessage(null,
+						new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "Allocation Failed"));
+			}
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+
+	public void startReading() {
+
+		System.out.println("Start Reading clicked");
+
+		if (reader == null || !reader.isConnected()) {
+
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN,
+					"Reader Not Connected", "Please connect RFID Reader first"));
+
+			return;
+		}
+
+		try {
+
+			// register listener
+			reader.Events.addEventsListener(this);
+			reader.Events.setTagReadEvent(true);
+
+			// start inventory
+			reader.Actions.Inventory.perform();
+
+			System.out.println("RFID Inventory Started");
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 	}
 
 	public void readerConnect() {
-	    readerManager.connectReaderMamnager();  
-	    connected=true;
-	    connectReader1 = true;
-	    
-	    
+		readerManager.connectReaderMamnager();
+		connected = true;
+		connectReader1 = true;
 	}
-	
+
 	public void readerDisconnect() {
 		readerManager.disconnectReader();
 		connected = false;
 		startReadingdisable = false;
 		readerStatusMessage = null;
 	}
-	
-	
+
 	public void readerConnection1() throws InvalidUsageException, OperationFailureException {
 		// reader.disconnect();
 		System.out.println("sconnectReader----");
@@ -433,7 +579,7 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 		startReadingdisable = false;
 		readerStatusMessage = null;
 		try {
-			
+
 			connectReader1 = false;
 			if (reader != null && reader.isConnected()) {
 				reader.disconnect();
@@ -584,8 +730,6 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 		}
 	}
 
-	
-
 	public static void getString() {
 		System.out.println("connetion Reader MANAGER");
 
@@ -621,12 +765,6 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 	}
 
 	@Override
-	public void eventReadNotify(RfidReadEvents arg0) {
-		// TODO Auto-generated method stub
-
-	}
-
-	@Override
 	public void eventStatusNotify(RfidStatusEvents arg0) {
 		// TODO Auto-generated method stub
 
@@ -656,35 +794,24 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 		this.readerStatusMessage = readerStatusMessage;
 	}
 
-	public void startReading() {
-		System.out.println("star__________Reading---------" + connected);
-//		Random random = new Random();
-		startReadingdisable = true;
-//		// Randomly set the connection status (50% chance to connect or disconnect)
-//		connectionStatus = random.nextBoolean();
-//		connected = connectionStatus; // Update the connection state
-//
-//		if (connectionStatus) {
-//			// If connected, generate a random card number
-//			cardNumber = "CARD-" + (100000 + random.nextInt(900000));
-//		} else {
-//			// If not connected, set cardNumber to null
-//			cardNumber = null;
-//		}
-//
-//		System.out.println("Reader connected: " + connected);
-//		System.out.println("Card Number: " + (cardNumber != null ? cardNumber : "No card detected"));
-
-		// ===== RFID ACTION =====
-
-		System.out.println("Start Reading clicked");
-
-		startReadingdisable = true;
-
-		// Example: simulate API / RFID data
-		// fetchAllocationApi("620511569", "loading", "N365");
-		deallocationAPICredentials();
-	}
+	/*
+	 * public void startReading() {
+	 * 
+	 * System.out.println("Start Reading clicked");
+	 * 
+	 * if (readerManager == null) { System.out.println("ReaderManager is null");
+	 * return; }
+	 * 
+	 * // start reader inventory readerManager.startReading();
+	 * 
+	 * startReadingdisable = true;
+	 * 
+	 * // get current scanned tag String rfidTag = readerManager.getLastTag();
+	 * 
+	 * if (rfidTag != null && !rfidTag.isEmpty()) { cardNumber = rfidTag;
+	 * System.out.println("RFID TAG = " + cardNumber); } else {
+	 * System.out.println("Waiting for tag..."); } }
+	 */
 
 	public void stopReading() {
 
@@ -699,10 +826,10 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 		this.startReadingdisable = startReadingdisable;
 	}
 
-	public  void disconnectReadertest() {
+	public void disconnectReadertest() {
 		if (reader != null && reader.isConnected()) {
 			try {
-				//reader.disconnect();
+				// reader.disconnect();
 				readerManager.disconnectReader();
 				connected = false;
 				reader = null; // Reset the reader instance
@@ -845,7 +972,8 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 	public void fetchDetailss() {
 		System.out.println("getPathDatagetPathDatagetPathData" + selectedPath);
 		System.out.println("Fetching Details...");
-		
+		tag = "E280689400005014C8B3486A";
+		 cardStatusList = cardService.getCardStatus(tag);
 		String gateSlipNo = vehicleData.getGateSlipNo(); // Gate Slip No
 		String vehicleType = vehicleData.getVehicleType(); // Vehicle Type (LOADING/UNLOADING/TRANSFER)
 		String plantCode = vehicleData.getPlantCode(); // Plant Code
@@ -864,9 +992,9 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 		System.out.println("response-----");
 		List<MultiMaterialDetail> tj_DELIVERY = apiResponse.getTJ_DELIVERY();
 
-		System.out.println("-------------------------" + tj_DELIVERY.toString());
-		  apiResponseFetched = true;
-		  enableDriverInput = false;
+		// System.out.println("-------------------------" + tj_DELIVERY.toString());
+		apiResponseFetched = true;
+		enableDriverInput = false;
 		// Check if the response is valid, and then store it in the model object
 		if (apiResponse.getDRIVERNAME() == null || apiResponse.getDRIVERNAME().trim().isEmpty()) {
 			enableDriverInput = true;
@@ -922,12 +1050,9 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 			}
 		}
 	}
-	
-	
+
 	public void getRfIdTag() {
-	
-		
-		
+
 	}
 
 	/*
@@ -941,7 +1066,6 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 	 * System.out.println("Selected Path Info: " + path2.getPathName()); }
 	 */
 
-	
 	/*
 	 * public static void testAntennaHealth(RFIDReader reader) { try { int
 	 * antennaCount = reader.ReaderCapabilities.getNumAntennaSupported();
@@ -968,4 +1092,105 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 	 * } catch (Exception e) { System.out.println("Error checking antennas: " +
 	 * e.getMessage()); } }
 	 */
+
+	@Override
+	public void eventReadNotify(RfidReadEvents events) {
+
+		TagData[] tags = reader.Actions.getReadTags(100);
+
+		if (tags != null) {
+
+			for (TagData tag : tags) {
+
+				cardNumber = tag.getTagID();
+
+				try {
+					reader.Actions.Inventory.stop();
+					System.out.println("Inventory Stoped");
+
+				} catch (InvalidUsageException | OperationFailureException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+				startReadingdisable = true;
+
+				System.out.println("TAG DETECTED : " + cardNumber);
+
+				break; // take first tag
+			}
+		}
+	}
+
+	public void deallocateCard() {
+
+		String tag = readerManager.getLastTag();
+
+		boolean activeTrip = cardService.isCardActive(tag);
+
+		if (!activeTrip) {
+
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN,
+					"No Active Trip", "Card is not allocated. Please allocate first."));
+
+			return;
+		}
+
+		boolean success = cardService.deallocateCard(tag);
+
+		if (success) {
+
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_INFO, "Success", "Card Deallocated Successfully"));
+
+		} else {
+
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN,
+					"Path Incomplete", "Vehicle has not reached exit gate"));
+		}
+	}
+
+	public void checkBeforeDeallocate() {
+
+		String tag = readerManager.getLastTag();
+
+		System.out.println("TAG = " + tag);
+
+		cardStatusList = cardService.getCardStatus(tag);
+
+		System.out.println("Status Size = " + cardStatusList.size());
+	}
+
+	/* Confirm deallocation */
+
+	public void confirmDeallocate() {
+
+		boolean allDone = true;
+
+		for (CardStatusModel s : cardStatusList) {
+
+			if ("PENDING".equals(s.getStatus())) {
+				allDone = false;
+				break;
+			}
+		}
+
+		if (!allDone) {
+
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN,
+					"Path Incomplete", "Vehicle has not completed all locations"));
+
+			return;
+		}
+
+		boolean result = cardService.deallocateCard(tag);
+
+		if (result) {
+
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_INFO, "Success", "Card Deallocated Successfully"));
+
+		}
+
+	}
+
 }

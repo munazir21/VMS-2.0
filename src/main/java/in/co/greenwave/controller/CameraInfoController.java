@@ -23,13 +23,72 @@ public class CameraInfoController implements Serializable {
 
 	private List<CameraInfoModel> cameraInfo;
 	private CameraInfoModel selectedCamera;
+	//private CameraInfoModel camera = new CameraInfoModel();
+	private boolean editMode = false;
+	private String originalCamCode;
+	private CameraInfoModel editingRow;
+	private CameraInfoModel cameraModel;
+	private CameraInfoService cameraService = new CameraInfoService();
+	
+
+
+
+	
+
+	public boolean isEditMode() {
+		return editMode;
+	}
+
+	public void setEditMode(boolean editMode) {
+		this.editMode = editMode;
+	}
 
 	public void prepareEdit(CameraInfoModel camera) {
 		this.selectedCamera = camera;
+		
+		System.out.println("EDIT clicked: " + camera.getCamCode()); // debug
 	}
 
-	private CameraInfoModel cameraModel;
-	private CameraInfoService cameraService = new CameraInfoService();
+	public void edit(CameraInfoModel cam) {
+
+	    this.cameraModel = cam;   // THIS must match XHTML
+	    this.originalCamCode = cam.getCamCode();
+	    this.editMode = true;
+	    this.editingRow = cam;
+	}
+	
+
+	
+	public void cancelEdit() {
+
+	    cameraModel = new CameraInfoModel();
+	    editMode = false;
+	    editingRow = null;
+	}
+	
+	
+	public void saveOrUpdate() {
+
+	    if(editMode) {
+
+	        cameraService.updateCameraInfo(cameraModel);
+
+	        FacesContext.getCurrentInstance()
+	        .addMessage(null,new FacesMessage("Camera Updated"));
+
+	    } else {
+
+	        cameraService.saveCameraInfo(cameraModel);
+
+	        FacesContext.getCurrentInstance()
+	        .addMessage(null,new FacesMessage("Camera Saved"));
+	    }
+
+	    cameraInfo = cameraService.getCameraInfo();
+
+	    cameraModel = new CameraInfoModel();
+	    editMode = false;
+	}
 
 	@PostConstruct()
 	private void init() {
@@ -38,6 +97,10 @@ public class CameraInfoController implements Serializable {
 		
 	}
 
+	
+	public void prepareDelete(CameraInfoModel cam) {
+	    this.selectedCamera = cam;
+	}
 	public void saveCameraInfo() {
 
 	    try {

@@ -1,5 +1,6 @@
 package in.co.greenwave.controller;
 
+import in.co.greenwave.dao.AuditLogDao;
 import in.co.greenwave.model.LocationInfoModel;
 import in.co.greenwave.service.LocationInfoService;
 import in.co.greenwave.utility.SelectedLocation;
@@ -26,7 +27,10 @@ public class LocationInfoController implements Serializable {
 	// private List<LocationInfoModel> selectedLocations;
 	private List<SelectedLocation> selectedLocations;
 	private int sequenceCounter = 1;
-
+	private LocationInfoModel editingRow;
+	private AuditLogDao auditDao = new AuditLogDao();
+	
+	
 	private final LocationInfoService service = new LocationInfoService();
 
 	@PostConstruct
@@ -116,32 +120,30 @@ public class LocationInfoController implements Serializable {
 	 * FacesContext.getCurrentInstance().validationFailed(); } }
 	 */
 
-	
 	public void saveLocation() {
-	    try {
-	        System.out.println("save method Called");
-	        
-	        service.saveLocationInfo(location);
+		try {
+			System.out.println("save method Called");
 
-	        // 🔥 THIS WAS MISSING
-	        locations = service.findAllLocation();
+			service.saveLocationInfo(location);
 
-	        // reset form
-	        location = new LocationInfoModel();
+			// 🔥 THIS WAS MISSING
+			locations = service.findAllLocation();
 
-	        FacesContext.getCurrentInstance().addMessage(null,
-	                new FacesMessage(FacesMessage.SEVERITY_INFO,
-	                        "Success", "Location saved successfully!"));
+			// reset form
+			location = new LocationInfoModel();
 
-	    } catch (Exception e) {
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_INFO, "Success", "Location saved successfully!"));
 
-	        FacesContext.getCurrentInstance().addMessage(null,
-	                new FacesMessage(FacesMessage.SEVERITY_ERROR,
-	                        "Save Failed", e.getMessage()));
+		} catch (Exception e) {
 
-	        FacesContext.getCurrentInstance().validationFailed();
-	    }
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Save Failed", e.getMessage()));
+
+			FacesContext.getCurrentInstance().validationFailed();
+		}
 	}
+
 	public void removeLocation(SelectedLocation loc) {
 		System.out.println("🔥 removeLocation CALLED 🔥");
 
@@ -169,12 +171,11 @@ public class LocationInfoController implements Serializable {
 		this.location = new LocationInfoModel();
 	}
 
-	public void edit(LocationInfoModel path) {
-
-		this.selectedLocation = path;
-		location = path;
-	}
-
+	/*
+	 * public void edit(LocationInfoModel path) {
+	 * 
+	 * this.selectedLocation = path; location = path; }
+	 */
 	public List<LocationInfoModel> getLocations() {
 		return locations;
 	}
@@ -218,6 +219,70 @@ public class LocationInfoController implements Serializable {
 	public void addMessage(String summary, String detail) {
 		FacesMessage message = new FacesMessage(FacesMessage.SEVERITY_INFO, summary, detail);
 		FacesContext.getCurrentInstance().addMessage(null, message);
+	}
+
+	// add these fields
+	private boolean editMode = false;
+	private String originalLocationCode; // if code is PK and you allow editing, keep original
+
+	public boolean isEditMode() {
+		return editMode;
+	}
+
+	public LocationInfoModel getEditingRow() {
+		return editingRow;
+	}
+
+	// Edit button calls this
+	/*
+	 * public void edit(LocationInfoModel row) { this.location = row; // bind form
+	 * to the selected row this.editMode = true; this.originalLocationCode =
+	 * row.getLocationCode(); // keep original if needed }
+	 */
+
+	public void edit(LocationInfoModel loc) {
+		location = loc;
+		originalLocationCode = loc.getLocationCode();
+		editMode = true;
+		editingRow = loc; // ⭐ Track editing row
+	}
+
+	// Cancel edit (optional)
+	/*
+	 * public void cancelEdit() { this.location = new LocationInfoModel();
+	 * this.editMode = false; this.originalLocationCode = null; }
+	 */
+	public void cancelEdit() {
+		location = new LocationInfoModel();
+		editMode = false;
+		editingRow = null; // remove highlight
+	}
+
+	// Save button calls this (one button handles both Add + Update)
+	public void saveOrUpdate() {
+		try {
+			if (editMode) {
+				// call your service update method
+				// if locationCode is PK and editable, pass originalLocationCode too
+				service.updateLocationInfo(location);
+				FacesContext.getCurrentInstance().addMessage(null,
+						new FacesMessage(FacesMessage.SEVERITY_INFO, "Updated", "Location updated successfully!"));
+			} else {
+				service.saveLocationInfo(location);
+				FacesContext.getCurrentInstance().addMessage(null,
+						new FacesMessage(FacesMessage.SEVERITY_INFO, "Saved", "Location saved successfully!"));
+			}
+
+			locations = service.findAllLocation(); // refresh table
+			location = new LocationInfoModel(); // clear form
+			editMode = false;
+			originalLocationCode = null;
+
+		} catch (Exception e) {
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Failed", e.getMessage()));
+			FacesContext.getCurrentInstance().validationFailed();
+		}
 	}
 
 }

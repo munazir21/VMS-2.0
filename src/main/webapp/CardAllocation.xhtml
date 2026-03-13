@@ -102,67 +102,72 @@ for button -->body .ui-button {
 	border-radius: 4px;
 	background: #2196f3;
 }
+
+html {
+	font-size: 12px !important;
+}
 </style>
 		<!-- ===== FIXED SIZE CONTAINER (NO SCROLL) ===== -->
 
 		<h:form id="mainForm">
 			<div
-				style="width: 1350px; height: 550px; margin: 0 auto; padding: 8px; box-sizing: border-box; font-family: Arial, sans-serif; font-size: 12px; background: #fafafa; border: 1px solid #ccc;">
+				style="width: 1470px; height: 550px; margin: 0 auto; padding: 8px; box-sizing: border-box; font-family: Arial, sans-serif; font-size: 12px; background: #fafafa; border: 1px solid #ccc;">
 
 				<!-- ===== TITLE ===== -->
 				<h2 style="margin: 0 0 6px 0; font-size: 16px;">Card Allocation</h2>
 				<p:growl id="msgs" showDetail="true" />
 
 				<!-- ===== TOOLBAR ===== -->
-				<div style="display: flex; gap: 8px; margin-bottom: 6px;">
-
-					<!-- CONNECT -->
-					<p:commandButton value="Connect" icon="pi pi-link"
+				<div class="rfid-card">
+					<div class="card-title">Reader Control</div>
+					<p:commandButton value="Connect" icon="pi pi-plug"
+						styleClass="btn btn-primary"
+						actionListener="#{tagBean.connectReader}"
+						disabled="#{not readerManager.connectEnabled}"
+						update="@form readerStatusPanel"
 						style="
             height:35px;
             font-size:0.8rem;
             background:#1E88E5;
             color:#FFFFFF;
-            border:none;
-        "
-						actionListener="#{ZebraRFID.readerConnect}" update="@form readerStatusPanel" />
+            border:none;" />
 
-					<!-- DISCONNECT -->
-
-					<p:commandButton value="Disconnect" icon="pi pi-times"
+					<p:commandButton value="Disconnect" icon="pi pi-power-off"
+						styleClass="btn btn-danger"
 						style="
             height:35px;
             font-size:0.8rem;
             background:#E3F2FD;
             color:#1E88E5;
-            border:1px solid #90CAF9;
-        "
-						actionListener="#{ZebraRFID.readerDisconnect}" update="@form" />
+            border:1px solid #90CAF9"
+						actionListener="#{tagBean.disconnectReader}"
+						disabled="#{not readerManager.disconnectEnabled}" update="@form" />
+				</div>
 
-					<!-- START READING -->
+				<!-- OPERATIONS -->
+				<div class="rfid-card">
+					<div class="card-title">RFID Operations</div>
+
 					<p:commandButton value="Start Reading" icon="pi pi-play"
+						styleClass="btn btn-success"
 						style="
-            height:35px;
-            font-size:0.8rem;
-            background:#26A69A;
-            color:#FFFFFF;
-            border:none;
-        "
-						disabled="#{!ZebraRFID.connectReader1}"
-						actionListener="#{ZebraRFID.startReading}" update="@form" />
-
-					<!-- STOP READING -->
+        height:35px;
+        font-size:0.8rem;
+        background:#26A69A;
+        color:#FFFFFF;
+        border:none"
+						actionListener="#{tagBean.startReading}"
+						disabled="#{not readerManager.startEnabled}" update="@form" />
 					<p:commandButton value="Stop Reading" icon="pi pi-stop"
+						styleClass="btn btn-warning"
 						style="
             height:35px;
             font-size:0.8rem;
             background:#EF5350;
             color:#FFFFFF;
-            border:none;
-        "
-						disabled="#{!ZebraRFID.connectReader1}"
-						actionListener="#{ZebraRFID.stopReading}" update="@form" />
-
+            border:none;"
+						actionListener="#{tagBean.stopReading}"
+						disabled="#{not readerManager.stopEnabled}" update="@form" />
 				</div>
 
 
@@ -171,7 +176,6 @@ for button -->body .ui-button {
 					style="margin-bottom:6px; font-weight:600; color:#0d6efd;">
 
 					<h:outputText value="#{ZebraRFID.readerStatusMessage}" />
-
 				</h:panelGroup>
 
 
@@ -186,8 +190,8 @@ for button -->body .ui-button {
 								<h:outputText value="Gate Slip " styleClass="excel-label" />
 								<p:inputText value="#{ZebraRFID.vehicleData.gateSlipNo}"
 									styleClass="excel-input"
-									style="margin-left:1rem;width:8rem;height:1.5rem;font-size:0.8rem;"
-									disabled="#{not ZebraRFID.startReadingdisable}">
+									style="margin-left:2rem;width:14rem;height:1.9rem;font-size:0.8rem;"
+									disabled="#{not readerManager.startReadingdisable}">
 									<p:ajax event="keyup" listener="#{ZebraRFID.eventChange()}"
 										delay="500" process="@this"></p:ajax>
 								</p:inputText>
@@ -196,8 +200,8 @@ for button -->body .ui-button {
 								<h:outputText value="Type " styleClass="excel-label" />
 								<p:selectOneMenu value="#{ZebraRFID.vehicleData.vehicleType}"
 									styleClass="excel-input"
-									style="margin-left:1rem;width:8rem;height:1.5rem;font-size:0.8rem;"
-									disabled="#{not ZebraRFID.startReadingdisable}">
+									style="margin-left:1rem;width:12rem;height:1.9rem;font-size:0.8rem;"
+									disabled="#{not readerManager.startReadingdisable}">
 									<f:selectItem itemLabel="Select One" itemValue="" />
 									<f:selectItem itemLabel="LOADING" itemValue="LOADING" />
 									<f:selectItem itemLabel="UNLOADING" itemValue="UNLOADING" />
@@ -207,11 +211,11 @@ for button -->body .ui-button {
 								</p:selectOneMenu>
 							</p:column>
 							<p:column style="width:15rem;">
-								<h:outputText value="Plant " styleClass="excel-label" />
+								<h:outputText value="Plant  Code" styleClass="excel-label" />
 								<p:selectOneMenu value="#{ZebraRFID.vehicleData.plantCode}"
 									styleClass="excel-input"
-									style="margin-left:1rem;width:8rem;height:1.5rem;font-size:0.8rem;"
-									disabled="#{not ZebraRFID.startReadingdisable}">
+									style="margin-left:1rem;width:12rem;height:1.9rem;font-size:0.8rem;"
+									disabled="#{not readerManager.startReadingdisable}">
 									<f:selectItem itemLabel="Select One" itemValue="" />
 									<f:selectItems value="#{ZebraRFID.plantList}" var="p"
 										itemLabel="#{p.plantCode}" itemValue="#{p.plantCode}" />
@@ -222,9 +226,9 @@ for button -->body .ui-button {
 							<p:column style="width:15rem;">
 								<p:commandButton value="Fetch" styleClass="excel-button"
 									actionListener="#{ZebraRFID.fetchDetailss}"
-									style="font-size:0.8rem;" update="@form" process="@this"
+									style="font-size:1.0rem;" update="@form" process="@this"
 									partialSubmit="true"
-									disabled="#{not ZebraRFID.startReadingdisable}" />
+									disabled="#{not readerManager.startReadingdisable}" />
 							</p:column>
 						</p:row>
 					</p:panelGrid>
@@ -245,28 +249,28 @@ for button -->body .ui-button {
 
 						<p:column style="width:15rem;">
 							<h:outputText value="Material" styleClass="vehicleInput"
-								style="margin-left:1rem;width:8rem;height:1.5rem;font-size:0.8rem;" />
+								style="margin-left:1rem;width:8rem;height:3.5rem;font-size:1.2rem;" />
 							<h:outputText value="#{material.MATNR}"
-								style="font-weight:bold;color:#6f42c1; margin-left:1rem;width:8rem;height:1.5rem;font-size:0.8rem;" />
+								style="font-weight:bold;color:#6f42c1; margin-left:1rem;width:14rem;height:1.5rem;font-size:1.2rem;" />
 
 						</p:column>
 						<p:column style="width:15rem;">
 							<h:outputText value="Material Code" styleClass="vehicleInput"
-								style="margin-left:1rem;width:8rem;height:1.5rem;font-size:0.8rem;" />
+								style="margin-left:1rem;width:8rem;height:1.5rem;font-size:1.2rem;" />
 							<h:outputText value="#{ZebraRFID.apiResponse.MATERIAL}"
-								style="font-weight:bold;color:#6f42c1; margin-left:1rem;width:8rem;height:1.5rem;font-size:0.8rem;" />
+								style="font-weight:bold;color:#6f42c1; margin-left:1rem;width:8rem;height:1.5rem;font-size:1.2rem;" />
 						</p:column>
-						<p:column style="width:15rem;">
+						<p:column style="width:19rem;">
 							<h:outputText value="Vehicle No" styleClass="vehicleInput"
-								style="margin-left:1rem;width:8rem;height:1.5rem;font-size:0.8rem;" />
+								style="margin-left:1rem;width:8rem;height:1.5rem;font-size:1.2rem;" />
 							<h:outputText value="#{ZebraRFID.apiResponse.VEHICLE}"
-								style="font-weight:bold;color:#f1c40f;  margin-left:1rem;width:8rem;height:1.5rem;font-size:0.8rem;" />
+								style="font-weight:bold;color:#f1c40f;  margin-left:1rem;width:8rem;height:1.5rem;font-size:1.2rem;" />
 						</p:column>
 
 						<p:column style="width:15rem;">
 
 							<h:outputText value="Driver Name" styleClass="vehicleInput"
-								style="margin-left:1rem;font-size:0.8rem;" />
+								style="margin-left:1rem;font-size:1.2rem;" />
 
 							<p:inputText value="#{ZebraRFID.apiResponse.DRIVERNAME}"
 								disabled="#{not ZebraRFID.apiResponseFetched 
@@ -284,7 +288,7 @@ for button -->body .ui-button {
 
 				<!-- ===== MATERIAL TABLE ===== -->
 				<p:panel header="Material Details"
-					style="padding:4px;font-size:11px; height:10px; width:850px; margin-left:280px">
+					style="padding:4px;font-size:11px; height:10px; width:850px; margin-left:540px">
 
 					<p:dataTable value="#{ZebraRFID.apiResponse.TJ_DELIVERY}"
 						var="item" style="width:100%; font-size:11px;"
@@ -328,60 +332,87 @@ for button -->body .ui-button {
 
 
 					<p:selectOneMenu class="selectPaths"
-						style="
-                            width:100%;
-                            height:28px;
-                            font-size:0.85rem;
-                         "
-						filter="true" filterMatchMode="contains"
-						value="#{ZebraRFID.selectPath}">
+						style="width:100%; height:28px; font-size:0.85rem;" filter="true"
+						filterMatchMode="contains" value="#{ZebraRFID.selectedPath}">
+
 						<f:selectItem itemLabel="-- Select Location --" itemValue=""
 							noSelectionOption="true" />
+
 						<f:selectItems value="#{ZebraRFID.allPathInfo}" var="path"
-							itemLabel="#{path.pathCode}" itemValue="#{loc.pathName}" />
+							itemLabel="#{path.pathName}" itemValue="#{path.pathCode}" />
+
 					</p:selectOneMenu>
 
 
 
 					<p:commandButton value="Allocate" icon="pi pi-check-circle"
 						style="
-                            width:100%;
-                            height:28px;
-                            font-size:0.85rem;
-                            margin-top:12px;
-                         "
-						actionListener="#{ZebraRFID.allocate}" update="@form" />
+        width:100%;
+        height:28px;
+        font-size:0.85rem;
+        margin-top:12px;
+        background:#26A69A;
+        color:white;
+        border:none;"
+						actionListener="#{ZebraRFID.allocate}" update="@form msgs" />
 
+					<p:commandButton value="Deallocate" icon="pi pi-undo"
+						style="
+        width:100%;
+        height:28px;
+        font-size:0.85rem;
+        margin-top:6px;
+        background:#FF9800;
+        color:white;
+        border:none;"
+						actionListener="#{ZebraRFID.deallocateCard}" update="@form msgs" />
+
+					<p:commandButton value="Reject Card" icon="pi pi-times-circle"
+						style="
+        width:100%;
+        height:28px;
+        font-size:0.85rem;
+        margin-top:6px;
+        background:#EF5350;
+        color:white;
+        border:none;"
+						actionListener="#{ZebraRFID.rejectCard}" update="@form msgs" />
 				</p:panel>
 				<!-- ===== RIGHT : STATUS TABLE ===== -->
-				<p:panel header="Card Status"
-					style="
-        position: absolute;
-       top: 475px;
-        left: 35px;
-        width: 260px;
-        padding: 6px;
-        z-index: 1000;
-    ">
+				<p:panel header="Vehicle Path Status"
+					style="position:absolute;
+                top:335px;
+                left:305px;
+                width:260px;
+                padding:6px;
+                height:auto;
+                z-index:1000;
+                border-radius:6px;
+                box-shadow:0 2px 6px rgba(0,0,0,0.1);">
 
-					<p:dataTable value="" var="loc"
-						style="
-                        width:100%;
-                        font-size:0.5rem;"
+					<p:dataTable value="#{ZebraRFID.cardStatusList}" var="loc"
+						style="width:100%; font-size:11px;"
 						emptyMessage="No locations found">
 
+						<!-- Location -->
 						<p:column headerText="Location"
-							style=" height:12px;  width:25%; text-align:left;">
-							<h:outputText value="" />
+							style="padding:4px; font-weight:600; color:#2c3e50;">
+							<h:outputText value="#{loc.locationCode}" />
 						</p:column>
 
+						<!-- Status -->
 						<p:column headerText="Status"
-							style="width:35%; text-align:center; height:12px;">
-							<h:outputText value=""
+							style="text-align:center; padding:4px;">
+
+							<h:outputText value="#{loc.status}"
 								style="
-                                font-weight:bold;
-                                
-                              " />
+                font-weight:bold;
+                font-size:10px;
+                padding:2px 6px;
+                border-radius:10px;
+                color:white;
+                background:#{loc.status eq 'DONE' ? '#4CAF50' : '#FF5722'};" />
+
 						</p:column>
 
 					</p:dataTable>

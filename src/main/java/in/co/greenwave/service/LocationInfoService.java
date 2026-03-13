@@ -23,7 +23,7 @@ public class LocationInfoService {
 	        public void deleteLocation(LocationInfoModel loc) {
 	            dao.deleteLocation(loc.getLocationCode());
 	        }
-	        public void update(LocationInfoModel loc) {
+	        public void updateLocationInfo(LocationInfoModel loc) {
 	            dao.updateLocation(loc);
 	        }
 

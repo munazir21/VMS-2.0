@@ -23,7 +23,7 @@ public class LocationInfoModel implements Serializable {
     private String location;   
     private String ipAddress;
     private String readerNo;
-    private int antenaNo;
+    private String antenaNo;
     private String locationType;
     private int sequence;
     
@@ -111,11 +111,11 @@ public class LocationInfoModel implements Serializable {
 		this.readerNo = i;
 	}
 
-	public int getantenaNo() {
+	public String getantenaNo() {
 		return antenaNo;
 	}
 
-	public void setantenaNo(int antenaNo) {
+	public void setantenaNo(String antenaNo) {
 		this.antenaNo = antenaNo;
 	}
 
@@ -148,10 +148,10 @@ public class LocationInfoModel implements Serializable {
 	}
 
 
-	public int getAntenaNo() {
+	public String getAntenaNo() {
 		return antenaNo;
 	}
-	public void setAntenaNo(int antenaNo) {
+	public void setAntenaNo(String antenaNo) {
 		this.antenaNo = antenaNo;
 	}
 	public int getSequence() {

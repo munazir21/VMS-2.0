@@ -13,7 +13,7 @@
 		<h:form id="rfidForm">
 
 			<div class="rfid-wrapper">
-
+				<p:growl id="msgs" showDetail="true" />
 				<!-- HEADER -->
 				<div class="rfid-header">
 					<div class="header-left">
@@ -41,7 +41,6 @@
 							styleClass="btn btn-danger"
 							actionListener="#{tagBean.disconnectReader}"
 							disabled="#{not readerManager.disconnectEnabled}" update="@form" />
-
 					</div>
 
 					<!-- OPERATIONS -->
@@ -95,7 +94,8 @@
 					<!-- LEFT : Register Button -->
 					<div class="footer-left">
 						<p:commandButton value="Register" icon="pi pi-check"
-							styleClass="btn btn-register-green" update="@form" />
+							styleClass="btn btn-register-green"
+							actionListener="#{tagBean.insertTag}" update="@form msgs" />
 
 					</div>
 					<!-- RIGHT : Status Info -->
@@ -115,6 +115,10 @@
 
 		<style>
 /* ===== WRAPPER ===== */
+
+html {
+	font-size: 10px !important;
+}
 .rfid-wrapper {
 	width: 1300px;
 	height: 300px;

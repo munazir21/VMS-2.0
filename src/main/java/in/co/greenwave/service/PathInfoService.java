@@ -69,6 +69,12 @@ public class PathInfoService {
 		}
 
 
+		public List<PathInfoModel> getPathsByEntryGate(String gateName) {
+
+		    return dao.getPathsByEntryGate(gateName);
+		}
+
+
 		
 	    
 	    

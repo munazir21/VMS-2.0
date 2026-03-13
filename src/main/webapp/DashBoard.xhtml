@@ -1,90 +1,164 @@
 <?xml version="1.0" encoding="ISO-8859-1" ?>
-<ui:composition
-    xmlns="http://www.w3.org/1999/xhtml"
-    xmlns:h="http://xmlns.jcp.org/jsf/html"
-    xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
-    xmlns:p="http://primefaces.org/ui"
-    template="Main.xhtml">
 
-    <!-- ================= PAGE TITLE ================= -->
-    <ui:define name="title">VMS Dashboard</ui:define>
-<style></style>
-    <!-- ================= PAGE CONTENT ================= -->
-    <ui:define name="content">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets" template="Main.xhtml">
 
-        <h:form id="dashboardForm">
+	<ui:define name="title">RFID Dashboard</ui:define>
 
-            <!-- ===== SUMMARY CARDS ===== -->
-            <div class="dashboard-summary">
-                <div class="summary-card total">
-                    <span class="title">Total Locations</span>
-                    <span class="value">12</span>
-                </div>
+	<ui:define name="content">
 
-                <div class="summary-card active">
-                    <span class="title">Active Cards</span>
-                    <span class="value">86</span>
-                </div>
+		<style>
+html {
+	font-size: 10px !important;
+}
 
-                <div class="summary-card active">
-                    <span class="title">Total Cards</span>
-                    <span class="value">100</span>
-                </div>
+.dashboard-container {
+	width: 95%;
+	margin: auto;
+	padding-top: 20px;
+}
 
-                <div class="summary-card inactive">
-                    <span class="title">Inactive Cards</span>
-                    <span class="value">14</span>
-                </div>
-            </div>
+/* KPI GRID */
+.kpi-grid {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	grid-gap: 20px;
+}
 
-            <!-- ===== LOCATION STATUS ===== -->
-            <h3 class="section-title">Location Wise Status</h3>
+/* CARD */
+.kpi-card {
+	background: white;
+	border-radius: 8px;
+	padding: 20px;
+	box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+	text-align: center;
+	transition: 0.2s;
+}
 
-            <div class="location-grid">
-                <div class="location-card">
-                    <div class="location-header">
-                        <span class="location-name">Warehouse A</span>
-                        <span class="status active">ACTIVE</span>
-                    </div>
+.kpi-card:hover {
+	transform: translateY(-3px);
+}
 
-                    <div class="location-body">
-                        <div class="metric">
-                            <span class="label">Total</span>
-                            <span class="count">20</span>
-                        </div>
-                        <div class="metric">
-                            <span class="label">Active</span>
-                            <span class="count active">18</span>
-                        </div>
-                        <div class="metric">
-                            <span class="label">Inactive</span>
-                            <span class="count inactive">2</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+/* TITLE */
+.kpi-title {
+	font-size: 14px;
+	color: #6c757d;
+	margin-bottom: 10px;
+}
 
-            <!-- ===== BAR CHART (UI DEMO) ===== -->
-            <div class="bar-chart-container">
-                <h3 class="chart-title">Location Wise Card Assignment</h3>
+/* NUMBER */
+.kpi-number {
+	font-size: 32px;
+	font-weight: bold;
+}
 
-                <div class="bar-chart">
-                    <div class="bar-row">
-                        <span class="bar-label">Store</span>
-                        <div class="bar"><div class="bar-fill" style="width:60%">3</div></div>
-                    </div>
-                    <div class="bar-row">
-                        <span class="bar-label">Boiler</span>
-                        <div class="bar"><div class="bar-fill" style="width:40%">2</div></div>
-                    </div>
-                    <div class="bar-row">
-                        <span class="bar-label">Maize</span>
-                        <div class="bar"><div class="bar-fill zero" style="width:5%">0</div></div>
-                    </div>
-                </div>
-            </div>
+/* COLORS */
+.blue {
+	color: #2196F3;
+}
 
-        </h:form>
+.green {
+	color: #4CAF50;
+}
 
-    </ui:define>
+.orange {
+	color: #FF9800;
+}
+
+.red {
+	color: #F44336;
+}
+
+.purple {
+	color: #9C27B0;
+}
+
+.teal {
+	color: #009688;
+}
+
+.gray {
+	color: #607D8B;
+}
+
+.dashboard-title {
+	font-size: 22px;
+	font-weight: bold;
+	margin-bottom: 20px;
+}
+</style>
+
+		<h:form>
+
+			<div class="dashboard-container">
+
+				<div class="dashboard-title">RFID Vehicle Monitoring Dashboard
+				</div>
+
+				<div class="kpi-grid">
+
+					<!-- TOTAL CARDS -->
+
+					<div class="kpi-card">
+						<div class="kpi-title">Total RFID Cards</div>
+						<div class="kpi-number blue">#{dashboard.totalCards}</div>
+					</div>
+
+					<!-- ENGAGED CARDS -->
+
+					<div class="kpi-card">
+						<div class="kpi-title">Engaged Cards</div>
+						<div class="kpi-number orange">#{dashboard.engagedCards}</div>
+					</div>
+
+					<!-- FREE CARDS -->
+
+					<div class="kpi-card">
+						<div class="kpi-title">Free Cards</div>
+						<div class="kpi-number green">#{dashboard.freeCards}</div>
+					</div>
+
+					<!-- TODAY VEHICLES -->
+
+					<div class="kpi-card">
+						<div class="kpi-title">Today's Vehicles</div>
+						<div class="kpi-number purple">#{dashboard.todayVehicles}</div>
+					</div>
+
+					<!-- COMPLETED -->
+
+					<div class="kpi-card">
+						<div class="kpi-title">Completed Vehicles</div>
+						<div class="kpi-number teal">#{dashboard.completedVehicles}
+						</div>
+					</div>
+
+					<!-- INSIDE PLANT -->
+
+					<div class="kpi-card">
+						<div class="kpi-title">Vehicles Inside Plant</div>
+						<div class="kpi-number blue">#{dashboard.vehiclesInside}</div>
+					</div>
+
+					<!-- PENDING -->
+
+					<div class="kpi-card">
+						<div class="kpi-title">Pending Vehicles</div>
+						<div class="kpi-number red">#{dashboard.pendingVehicles}</div>
+					</div>
+
+				</div>
+
+			</div>
+
+			<!-- AUTO REFRESH -->
+
+			<p:poll interval="10" update="@form" />
+
+		</h:form>
+
+	</ui:define>
+
 </ui:composition>

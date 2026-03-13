@@ -35,7 +35,7 @@ public class ReaderManager implements RfidEventsListener {
 	private String cardNumber;
 
 	private static final String ALPHA_NUMERIC_STRING = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-	
+
 	private static boolean connectReader1;
 	private boolean startReadingdisable;
 
@@ -70,7 +70,7 @@ public class ReaderManager implements RfidEventsListener {
 		FacesContext facesContext = FacesContext.getCurrentInstance();
 
 		try {
-			//reader.disconnect();
+			// reader.disconnect();
 			// System.out.println("reader.disconnect();" +reader.disconnect());
 			// 🔴 Already connected
 			if (reader != null && reader.isConnected()) {
@@ -91,7 +91,7 @@ public class ReaderManager implements RfidEventsListener {
 			reader.Events.setTagReadEvent(true);
 			connected = true;
 			reading = false;
-			  String readerModel = reader.ReaderCapabilities.getModelName();
+			String readerModel = reader.ReaderCapabilities.getModelName();
 			readerStatusMessage = String.format("IP: %s || Model: %s", readerIp, readerModel);
 			facesContext.addMessage(null,
 					new FacesMessage(FacesMessage.SEVERITY_INFO, "Connected", "RFID Reader connected successfully"));
@@ -118,34 +118,73 @@ public class ReaderManager implements RfidEventsListener {
 		}
 	}
 
-	
-	
 	/* ================= DISCONNECT ================= */
 
+	/*
+	 * public synchronized void disconnectReader() {
+	 * System.out.println("Disconnect clicked");
+	 * 
+	 * try { if (reader == null) { System.out.println("Reader object is NULL"); }
+	 * else if (!reader.isConnected()) {
+	 * System.out.println("Reader object exists but already disconnected"); } else {
+	 * reader.disconnect();
+	 * System.out.println("RFID Reader disconnected successfully"); }
+	 * 
+	 * // ALWAYS reset state connected = false; startReadingdisable = false;
+	 * readerStatusMessage = null; connectReader1 = false;
+	 * 
+	 * FacesContext.getCurrentInstance().addMessage(null, new
+	 * FacesMessage(FacesMessage.SEVERITY_INFO, "Disconnected",
+	 * "RFID Reader Disconnected"));
+	 * 
+	 * } catch (Exception e) { connected = false;
+	 * 
+	 * FacesContext.getCurrentInstance().addMessage(null, new
+	 * FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
+	 * "Error while disconnecting RFID Reader"));
+	 * 
+	 * e.printStackTrace(); } }
+	 */
+
 	public synchronized void disconnectReader() {
+
 		System.out.println("Disconnect clicked");
 
 		try {
-			if (reader == null) {
-				System.out.println("Reader object is NULL");
-			} else if (!reader.isConnected()) {
-				System.out.println("Reader object exists but already disconnected");
-			} else {
-				reader.disconnect();
-				System.out.println("RFID Reader disconnected successfully");
+
+			if (reader != null) {
+
+				if (reader.isConnected()) {
+
+					// Stop inventory if running
+					reader.Actions.Inventory.stop();
+
+					// Remove listener
+					reader.Events.removeEventsListener(this);
+
+					// Disconnect
+					reader.disconnect();
+
+					System.out.println("RFID Reader disconnected successfully");
+				}
+
+				// 🔴 IMPORTANT
+				reader = null; // reset reader object
 			}
 
-			// ALWAYS reset state
+			// Reset flags
 			connected = false;
 			startReadingdisable = false;
-			readerStatusMessage = null;
+			readerStatusMessage = "Reader Disconnected";
 			connectReader1 = false;
 
 			FacesContext.getCurrentInstance().addMessage(null,
 					new FacesMessage(FacesMessage.SEVERITY_INFO, "Disconnected", "RFID Reader Disconnected"));
 
 		} catch (Exception e) {
+
 			connected = false;
+			connectReader1 = false;
 
 			FacesContext.getCurrentInstance().addMessage(null,
 					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "Error while disconnecting RFID Reader"));
@@ -168,6 +207,7 @@ public class ReaderManager implements RfidEventsListener {
 			reader.Actions.Inventory.perform();
 			System.out.println("📡 Inventory started");
 			reading = true;
+			startReadingdisable = true;
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -182,6 +222,7 @@ public class ReaderManager implements RfidEventsListener {
 				reader.Actions.Inventory.stop();
 				resetTagData();
 				reading = false;
+
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -192,14 +233,12 @@ public class ReaderManager implements RfidEventsListener {
 
 	@Override
 	public synchronized void eventReadNotify(RfidReadEvents events) {
-
 		ReadEventData red = events.getReadEventData();
 		if (red == null || red.tagData == null)
 			return;
-
 		String epc = red.tagData.getTagID();
 		long now = System.currentTimeMillis();
-
+		// lastTag = epc;
 		// first ever tag
 		if (lastTag == null) {
 			lastTag = epc;
@@ -227,6 +266,10 @@ public class ReaderManager implements RfidEventsListener {
 		touchCount = 1;
 		lastReadTime = now;
 		System.out.println("🔵 NEW TAG → " + epc);
+	}
+
+	public void setLastTag(String lastTag) {
+		this.lastTag = lastTag;
 	}
 
 	@Override
@@ -259,7 +302,7 @@ public class ReaderManager implements RfidEventsListener {
 		}
 		return builder.toString();
 	}
-	
+
 	public String getLastTag() {
 		return lastTag;
 	}

@@ -16,8 +16,8 @@
 			<p:messages id="msgs" showDetail="true" closable="true"
 				styleClass="vms-messages" />
 
-			<p:panelGrid columns="2" style="margin-top:20px; gap:1cm;">
-				<p:panel header="Path Details" style="width:650px; height:500px; ">
+			<p:panelGrid columns="2" style="margin-top:5px; gap:1cm;">
+				<p:panel header="Path Details" style="width:630px; height:340px; ">
 
 					<p:panelGrid columns="2" columnClasses="ui-g-4,ui-g-8"
 						style="width:80%; font-size:15px;">
@@ -50,10 +50,10 @@
 						</p:inputText>
 
 					</p:panelGrid>
-					<p:panelGrid columns="3">
+					<p:panelGrid columns="2">
 						<p:outputLabel value="Locations :" />
 						<p:selectOneMenu id="locationSelect"
-							value="#{locationBean.selectedLocationCode}" style="width:200px;"
+							value="#{locationBean.selectedLocationCode}" style="width:250px; "
 							filter="true" filterMatchMode="contains">
 							<f:selectItem itemLabel="- Select Location -" itemValue=""
 								noSelectionOption="false" />
@@ -63,9 +63,12 @@
 
 						<p:commandButton value="Add Locations"
 							actionListener="#{locationBean.addLocations}"
-							style="width:90%; font-size:12px;"
+							style="width:50%; font-size:12px;"
 							update=":pathForm:selectedLocationsPanel :pathForm:msgs"
 							icon="pi pi-plus" />
+						<p:commandButton value="Save"
+							actionListener="#{PathInfoBean.savePathInfo}" update="@form"
+							icon="pi pi-check" />
 					</p:panelGrid>
 
 				</p:panel>
@@ -103,20 +106,18 @@
 				</p:panel>
 			</p:panelGrid>
 
-			<p:commandButton value="Save"
-				actionListener="#{PathInfoBean.savePathInfo}" update="@form"
-				icon="pi pi-check" />
 
-			<p:fieldset>
+
+			<p:fieldset style="margin-top:1x;">
 
 				<!-- path table info  table -->
-				<h:panelGroup>
+				<h:panelGroup >
 					<h:outputText value="No. of Path: #{PathInfoBean.pathInfo.size()}" />
 				</h:panelGroup>
-				<p:dataTable value="#{PathInfoBean.pathInfo}" var="path" 
+				<p:dataTable value="#{PathInfoBean.pathInfo}" var="path"
 					emptyMessage="No path data found" scrollable="true"
 					rowIndexVar="rowIndex" scrollHeight="250"
-					style="font-size:15px; margin-bottom:5px;">
+					style="font-size:11px; margin-top:15px;">
 
 					<p:column headerText="#" style="width:40px; text-align:center;">
 						<h:outputText value="#{rowIndex + 1}" />
@@ -127,18 +128,18 @@
 					</p:column>
 
 					<!-- Path Name -->
-					<p:column headerText="Path Name" sortBy="#{path.pathName}">
+					<p:column headerText="Path Name">
 						<h:outputText value="#{path.pathName}" />
 
 					</p:column>
 
 					<!-- Category -->
-					<p:column headerText="Category" sortBy="#{path.category}">
+					<p:column headerText="Category">
 						<h:outputText value="#{path.category}" />
 					</p:column>
 
 					<!-- Plant Code -->
-					<p:column headerText="Plant Code" sortBy="#{path.plantCode}">
+					<p:column headerText="Plant Code">
 						<h:outputText value="#{path.plantCode}" />
 					</p:column>
 
@@ -172,6 +173,10 @@
 
 			</p:fieldset>
 			<style>
+/* 		this will do all the componet as a size one */
+html {
+	font-size: 10px !important;
+}
 </style>
 		</h:form>
 	</ui:define>
