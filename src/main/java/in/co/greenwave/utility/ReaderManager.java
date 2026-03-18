@@ -16,6 +16,8 @@ import com.mot.rfid.api3.RfidEventsListener;
 import com.mot.rfid.api3.RfidReadEvents;
 import com.mot.rfid.api3.RfidStatusEvents;
 
+import in.co.greenwave.service.TagRegisterService;
+
 @ManagedBean(name = "readerManager")
 @ApplicationScoped
 public class ReaderManager implements RfidEventsListener {
@@ -45,8 +47,21 @@ public class ReaderManager implements RfidEventsListener {
 	private final String readerIp = PropertyLoader.get("rfid.reader.ip");
 	private final int readerPort = Integer.parseInt(PropertyLoader.get("rfid.reader.port"));
 
+	private TagRegisterService tagservice=new TagRegisterService();
+	
 	/* ================= CONNECT ================= */
+	private volatile boolean cardNotRegistered = false;
+	public void resetCardMessage() {
+	    cardNotRegistered = false;
+	    tagDetected = false;
+	}
+	public boolean isCardNotRegistered() {
+	    return cardNotRegistered;
+	}
 
+	public void setCardNotRegistered(boolean cardNotRegistered) {
+	    this.cardNotRegistered = cardNotRegistered;
+	}
 	public synchronized void connect1() {
 		try {
 			if (reader == null || !connected) {
@@ -202,7 +217,7 @@ public class ReaderManager implements RfidEventsListener {
 		lastTag = null;
 		readCount = 0;
 		lastReadTime = 0;
-
+		tagDetected = false;
 		try {
 			reader.Actions.Inventory.perform();
 			System.out.println("📡 Inventory started");
@@ -222,7 +237,7 @@ public class ReaderManager implements RfidEventsListener {
 				reader.Actions.Inventory.stop();
 				resetTagData();
 				reading = false;
-
+				startReadingdisable = false;
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -230,46 +245,77 @@ public class ReaderManager implements RfidEventsListener {
 	}
 
 	/* ================= RFID EVENT ================= */
-
+	public boolean isTagDetected() {
+	    return tagDetected;
+	}
+	private boolean tagDetected = false;
 	@Override
 	public synchronized void eventReadNotify(RfidReadEvents events) {
-		ReadEventData red = events.getReadEventData();
-		if (red == null || red.tagData == null)
-			return;
-		String epc = red.tagData.getTagID();
-		long now = System.currentTimeMillis();
-		// lastTag = epc;
-		// first ever tag
-		if (lastTag == null) {
-			lastTag = epc;
-			touchCount = 1;
-			lastReadTime = now;
-			System.out.println("🟢 FIRST TOUCH → " + epc);
-			return;
-		}
 
-		// same tag but within debounce window → IGNORE
-		if (lastTag.equals(epc) && (now - lastReadTime) < TOUCH_GAP_MS) {
-			return;
-		}
+	    ReadEventData red = events.getReadEventData();
+	    if (red == null || red.tagData == null)
+	        return;
 
-		// same tag AFTER gap → NEW TOUCH
-		if (lastTag.equals(epc)) {
-			touchCount++;
-			lastReadTime = now;
-			System.out.println("🖐️ NEW TOUCH → " + epc + " | COUNT = " + touchCount);
-			return;
-		}
+	    //String epc = red.tagData.getTagID();
+	    String epc = red.tagData.getTagID().trim().toUpperCase();
+	    System.out.println("epc"+epc);
+	    long now = System.currentTimeMillis();
 
-		// new tag detected
-		lastTag = epc;
-		touchCount = 1;
-		lastReadTime = now;
-		System.out.println("🔵 NEW TAG → " + epc);
-	}
+	    // FIRST TAG
+	    if (lastTag == null) {
 
-	public void setLastTag(String lastTag) {
-		this.lastTag = lastTag;
+	        lastTag = epc;
+	        touchCount = 1;
+	        lastReadTime = now;
+
+	        startReadingdisable = true;
+	        tagDetected = true;
+
+	        // ⭐ CHECK REGISTRATION
+	        boolean registered = tagservice.isTagRegistered(epc);
+
+	        if (!registered) {
+	            cardNotRegistered = true;
+	            System.out.println("🚨 CARD NOT REGISTERED → " + epc);
+	        } else {
+	            cardNotRegistered = false;
+	        }
+
+	        System.out.println("🟢 FIRST TOUCH → " + epc + " Registered = " + registered);
+
+	        return;
+	    }
+
+	    // NEW TAG DETECTED
+	    if (!epc.equals(lastTag)) {
+
+	        lastTag = epc;
+	        tagDetected = true; 
+	        boolean registered = tagservice.isTagRegistered(epc);
+
+	        if (!registered) {
+	            cardNotRegistered = true;
+	        } else {
+	            cardNotRegistered = false;
+	        }
+
+	        touchCount = 1;
+	        lastReadTime = now;
+
+	        System.out.println("🔵 NEW TAG → " + epc + " Registered = " + registered);
+
+	        return;
+	    }
+
+	    // SAME TAG debounce
+	    if ((now - lastReadTime) < TOUCH_GAP_MS) {
+	        return;
+	    }
+
+	    touchCount++;
+	    lastReadTime = now;
+
+	    System.out.println("🖐️ TOUCH COUNT → " + touchCount);
 	}
 
 	@Override
@@ -361,6 +407,9 @@ public class ReaderManager implements RfidEventsListener {
 
 	public void setStartReadingdisable(boolean startReadingdisable) {
 		this.startReadingdisable = startReadingdisable;
+	}
+	public void setLastTag(String lastTag) {
+		this.lastTag = lastTag;
 	}
 
 }

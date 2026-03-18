@@ -17,6 +17,15 @@ public class ReaderConfigModel {
     private String macAddress;
     private Date installationDate;
     private int status;
+    private boolean running;
+
+    public boolean isRunning() {
+        return running;
+    }
+
+    public void setRunning(boolean running) {
+        this.running = running;
+    }
 
     public int getReaderID() {
         return readerID;
@@ -121,4 +130,14 @@ public class ReaderConfigModel {
     public void setStatus(int status) {
         this.status = status;
     }
+
+	@Override
+	public String toString() {
+		return "ReaderConfigModel [readerID=" + readerID + ", readerName=" + readerName + ", readerModel=" + readerModel
+				+ ", readerIP=" + readerIP + ", readerPort=" + readerPort + ", readerLocation=" + readerLocation
+				+ ", readerType=" + readerType + ", noOfAntennas=" + noOfAntennas + ", transmitPower=" + transmitPower
+				+ ", firmwareVersion=" + firmwareVersion + ", macAddress=" + macAddress + ", installationDate="
+				+ installationDate + ", status=" + status + "]";
+	}
+    
 }

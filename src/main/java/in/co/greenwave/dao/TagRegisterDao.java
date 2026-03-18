@@ -7,117 +7,137 @@ import java.util.UUID;
 
 public class TagRegisterDao {
 
-    // 1️⃣ Check if RFID tag already exists
-    public boolean isTagAlreadyRegistered(String tag) {
+	// 1️⃣ Check if RFID tag already exists
+	public boolean isTagAlreadyRegistered(String tag) {
 
-        boolean exists = false;
+		boolean exists = false;
 
-        try (Connection conn = ConnectDB.getConnection()) {
+		try (Connection conn = ConnectDB.getConnection()) {
 
-            String sql = "SELECT 1 FROM TagBank WHERE RFID_Tag = ?";
+			String sql = "SELECT 1 FROM TagBank WHERE RFID_Tag = ?";
 
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, tag);
+			PreparedStatement ps = conn.prepareStatement(sql);
+			ps.setString(1, tag);
 
-            ResultSet rs = ps.executeQuery();
+			ResultSet rs = ps.executeQuery();
 
-            if (rs.next()) {
-                exists = true;
-            }
+			if (rs.next()) {
+				exists = true;
+			}
 
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 
-        return exists;
-    }
+		return exists;
+	}
 
-    // 2️⃣ Generate RFID_Data like VMS3UC13X1HO
-    public String generateRFIDData() {
+	// 2️⃣ Generate RFID_Data like VMS3UC13X1HO
+	public String generateRFIDData() {
 
-        String prefix = "VMS";
+		String prefix = "VMS";
 
-        String random = UUID.randomUUID()
-                .toString()
-                .replace("-", "")
-                .substring(0, 9)
-                .toUpperCase();
+		String random = UUID.randomUUID().toString().replace("-", "").substring(0, 9).toUpperCase();
 
-        return prefix + random;
-    }
+		return prefix + random;
+	}
 
-    // 3️⃣ Insert Tag
-    public boolean insertTag(String rfidTag, String registeredBy) {
+	// 3️⃣ Insert Tag
+	public boolean insertTag(String rfidTag, String registeredBy) {
 
-        try (Connection con = ConnectDB.getConnection()) {
+		try (Connection con = ConnectDB.getConnection()) {
 
-            // Check duplicate
-            if (isTagAlreadyRegistered(rfidTag)) {
-                return false;
-            }
+			// Check duplicate
+			if (isTagAlreadyRegistered(rfidTag)) {
+				return false;
+			}
 
-            String rfidData = generateRFIDData();
+			String rfidData = generateRFIDData();
 
-            String sql = "INSERT INTO TagBank "
-                    + "(RFID_Data, RFID_Tag, Status, LastLocationCode, RegisteredBy, RegisteredTime) "
-                    + "VALUES (?, ?, ?, ?, ?, ?)";
+			String sql = "INSERT INTO TagBank "
+					+ "(RFID_Data, RFID_Tag, Status, LastLocationCode, RegisteredBy, RegisteredTime) "
+					+ "VALUES (?, ?, ?, ?, ?, ?)";
 
-            PreparedStatement ps = con.prepareStatement(sql);
+			PreparedStatement ps = con.prepareStatement(sql);
 
-            ps.setString(1, rfidData);
-            ps.setString(2, rfidTag);
-            ps.setInt(3, 0);
-            ps.setString(4, " ");
-            ps.setString(5, registeredBy);
-            ps.setTimestamp(6, new java.sql.Timestamp(System.currentTimeMillis()));
+			ps.setString(1, rfidData);
+			ps.setString(2, rfidTag);
+			ps.setInt(3, 0);
+			ps.setString(4, " ");
+			ps.setString(5, registeredBy);
+			ps.setTimestamp(6, new java.sql.Timestamp(System.currentTimeMillis()));
 
-            ps.executeUpdate();
+			ps.executeUpdate();
 
-            return true;
+			return true;
 
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 
-        return false;
-    }
-    
-    public void activateTag(String rfidTag) {
+		return false;
+	}
 
-        try (Connection con = ConnectDB.getConnection()) {
+	public void activateTag(String rfidTag) {
 
-            String sql = "UPDATE TagBank SET Status = 1 WHERE RFID_Tag = ?";
+		try (Connection con = ConnectDB.getConnection()) {
 
-            PreparedStatement ps = con.prepareStatement(sql);
-            ps.setString(1, rfidTag);
+			String sql = "UPDATE TagBank SET Status = 1 WHERE RFID_Tag = ?";
 
-            ps.executeUpdate();
+			PreparedStatement ps = con.prepareStatement(sql);
+			ps.setString(1, rfidTag);
 
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-    
-    public boolean isTagExists(String tag){
-System.out.println("is tag exist "+tag);
-        boolean exists = false;
+			ps.executeUpdate();
 
-        try(Connection con = ConnectDB.getConnection();
-            PreparedStatement ps = con.prepareStatement(
-                "SELECT 1 FROM TagBank WHERE RFID_Tag = ? AND status = 1")){
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
 
-            ps.setString(1, tag);
+	public boolean isTagExists(String tag) {
+		System.out.println("is tag exist " + tag);
+		boolean exists = false;
 
-            ResultSet rs = ps.executeQuery();
+		try (Connection con = ConnectDB.getConnection();
+				PreparedStatement ps = con
+						.prepareStatement("SELECT 1 FROM TagBank WHERE RFID_Tag = ? AND status = 1")) {
 
-            if(rs.next()){
-                exists = true;
-            }
+			ps.setString(1, tag);
 
-        }catch(Exception e){
-            e.printStackTrace();
-        }
+			ResultSet rs = ps.executeQuery();
 
-        return exists;
-    }
+			if (rs.next()) {
+				exists = true;
+			}
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return exists;
+	}
+
+	public boolean isTagRegistered(String tagId) {
+
+		boolean exists = false;
+
+		try (Connection con = ConnectDB.getConnection()) {
+
+			String sql = "SELECT 1 FROM TagBank WHERE RFID_Tag = ?";
+
+			PreparedStatement ps = con.prepareStatement(sql);
+			ps.setString(1, tagId);
+
+			ResultSet rs = ps.executeQuery();
+
+			if (rs.next()) {
+				exists = true;
+			}
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return exists;
+	}
 }

@@ -36,7 +36,7 @@ public class ConnectDB {
 		config.setUsername(user);
 		config.setPassword(password);
 
-		config.setMaximumPoolSize(10);
+		config.setMaximumPoolSize(25);
 		config.setMinimumIdle(2);
 		config.setIdleTimeout(600000);
 		config.setMaxLifetime(1800000);
@@ -75,11 +75,13 @@ public class ConnectDB {
 
 	
 	public static Connection getConnection() {
-		try {
-			return dataSource.getConnection();
-		} catch (Exception e) {
-			throw new RuntimeException("❌ Cannot get DB connection", e);
-		}
+	    try {
+	        System.out.println("Connecting to DB: " + ip + ":" + portNumber + "/" + dbName);
+	        return dataSource.getConnection();
+	    } catch (Exception e) {
+	        e.printStackTrace();   // IMPORTANT
+	        throw new RuntimeException("❌ Cannot get DB connection", e);
+	    }
 	}
 	  public static String getReaderIp() {
 		  readerIp = prop.getProperty("readerIp");

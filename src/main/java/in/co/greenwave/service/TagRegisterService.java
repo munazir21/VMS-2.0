@@ -5,6 +5,7 @@ import in.co.greenwave.dao.TagRegisterDao;
 public class TagRegisterService {
 
     private TagRegisterDao tagdao = new TagRegisterDao();
+	private boolean tagRegistered;
 
     public boolean registerTag(String rfidTag, String createdBy) {
         return tagdao.insertTag(rfidTag, createdBy);
@@ -36,5 +37,10 @@ public class TagRegisterService {
     public boolean isTagValid(String tag){
     	System.out.println("tagservice"+tag);
         return tagdao.isTagExists(tag);
+    }
+    public boolean isTagRegistered(String tag) {
+    	System.out.println("tag is registerd");
+    	return tagRegistered = tagdao.isTagRegistered(tag);
+    	
     }
 }

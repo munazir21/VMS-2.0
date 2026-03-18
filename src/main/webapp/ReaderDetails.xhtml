@@ -8,12 +8,11 @@
 
 	<ui:define name="title">ReaderDetails</ui:define>
 
-	<ui:define name="title">Reader Dashboard</ui:define>
 
 	<ui:define name="content">
 
 		<h:form id="mainForm">
-
+			
 			<p:panel header="Zebra RFID Reader Details">
 
 				<p:dataTable value="#{readerBean.readerList}" var="r"
@@ -120,25 +119,31 @@ EDIT BUTTON FLOW
 			</p:panel>
 
 			<p:dialog header="Add RFID Reader" widgetVar="addReaderDialog"
-				modal="true" width="500">
-
+				modal="true" width="500" >
+				<p:messages autoUpdate="true" />
 				<h:panelGrid columns="2" cellpadding="5">
 
 					<h:outputText value="Reader Name" />
 					<p:inputText value="#{readerBean.newReader.readerName}"
-						required="true" />
+					 required="true"
+             requiredMessage="Reader Name is required"
+             maxlength="50" />
 
 					<h:outputText value="Model" />
-					<p:inputText value="#{readerBean.newReader.readerModel}" required="true"/>
+					<p:inputText value="#{readerBean.newReader.readerModel}"
+						required="true" />
 
 					<h:outputText value="IP Address" />
-					<p:inputText value="#{readerBean.newReader.readerIP}" required="true"/>
+					<p:inputText value="#{readerBean.newReader.readerIP}"
+						required="true" />
 
 					<h:outputText value="Port" />
-					<p:inputText value="#{readerBean.newReader.readerPort}" required="true" />
+					<p:inputText value="#{readerBean.newReader.readerPort}"
+						required="true" />
 
 					<h:outputText value="Location" />
-					<p:inputText value="#{readerBean.newReader.readerLocation}" required="true"/>
+					<p:inputText value="#{readerBean.newReader.readerLocation}"
+						required="true" />
 
 					<h:outputText value="Type" />
 					<p:inputText value="#{readerBean.newReader.readerType}" />
@@ -168,15 +173,37 @@ EDIT BUTTON FLOW
 				</h:panelGrid>
 
 				<br />
+				<!-- 
+SAVE BUTTON FOR ADD READER DIALOG
 
+process="@this @parent"
+
+@this    → processes the button itself
+@parent  → processes the parent container (h:panelGrid)
+
+Why @parent is needed:
+All input fields (Reader Name, IP, Port, etc.) are inside the parent container (panelGrid).
+If we use only @this, JSF will process only the button and NOT the input fields.
+So newReader values will NOT be sent to the bean.
+
+By using @parent, the panelGrid (which contains all inputs) is processed,
+so all input values are sent to readerBean.newReader before saveReader() is called.
+
+This prevents newReader fields from being null.
+
+update=":mainForm"
+After saving, refresh the main form so the dataTable shows the newly added reader.
+
+oncomplete="PF('addReaderDialog').hide()"
+Closes the dialog after the save operation completes.
+-->
 				<p:commandButton value="Save" icon="pi pi-check"
-					actionListener="#{readerBean.saveReader}" update="@form"
-					oncomplete="PF('addReaderDialog').hide()" />
-
+					actionListener="#{readerBean.saveReader}" process="@this @parent"
+					update=":mainForm" oncomplete="PF('addReaderDialog').hide()" />
 			</p:dialog>
 			<p:dialog header="Edit Reader" widgetVar="editReaderDialog"
 				id="editDialog" modal="true" width="500">
-<p:messages id="msgs" showDetail="true" autoUpdate="true"/>
+				<p:messages id="msgs" showDetail="true" autoUpdate="true" />
 				<h:panelGrid columns="2" cellpadding="5">
 
 					<h:outputText value="Reader Name" />
@@ -186,7 +213,8 @@ EDIT BUTTON FLOW
 					<p:inputText value="#{readerBean.selectedReader.readerModel}" />
 
 					<h:outputText value="IP Address" />
-					<p:inputText value="#{readerBean.selectedReader.readerIP}" required="true"/>
+					<p:inputText value="#{readerBean.selectedReader.readerIP}"
+						required="true" />
 
 					<h:outputText value="Port" />
 					<p:inputText value="#{readerBean.selectedReader.readerPort}" />
@@ -223,11 +251,9 @@ EDIT BUTTON FLOW
 
 				<br />
 
-				<p:commandButton value="Update"
-                 action="#{readerBean.updateReader}"
-                 update="@form"
-                 immediate="true"
-                 oncomplete="PF('editReaderDialog').hide()"/>
+				<p:commandButton value="Update" action="#{readerBean.updateReader}"
+					update="@form"  process="@this @parent"
+					oncomplete="PF('editReaderDialog').hide()" />
 			</p:dialog>
 		</h:form>
 

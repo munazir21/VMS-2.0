@@ -1,6 +1,5 @@
 package in.co.greenwave.dao;
 
-
 import in.co.greenwave.model.ReaderConfigModel;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -10,123 +9,125 @@ import java.util.List;
 
 public class ReaderConfigDao {
 
-    public List<ReaderConfigModel> getAllReaders() {
+	public List<ReaderConfigModel> getAllReaders() {
 
-        List<ReaderConfigModel> list = new ArrayList<>();
+		List<ReaderConfigModel> list = new ArrayList<>();
 
-        try (Connection con = ConnectDB.getConnection()) {
+		try (Connection con = ConnectDB.getConnection()) {
 
-            String sql = "SELECT * FROM RFID_Reader_Config";
+			String sql = "SELECT * FROM RFID_Reader_Config";
 
-            PreparedStatement ps = con.prepareStatement(sql);
+			PreparedStatement ps = con.prepareStatement(sql);
 
-            ResultSet rs = ps.executeQuery();
+			ResultSet rs = ps.executeQuery();
 
-            while (rs.next()) {
+			while (rs.next()) {
 
-                ReaderConfigModel r = new ReaderConfigModel();
+				ReaderConfigModel r = new ReaderConfigModel();
 
-                r.setReaderID(rs.getInt("ReaderID"));
-                r.setReaderName(rs.getString("ReaderName"));
-                r.setReaderModel(rs.getString("ReaderModel"));
-                r.setReaderIP(rs.getString("ReaderIP"));
-                r.setReaderPort(rs.getInt("ReaderPort"));
-                r.setReaderLocation(rs.getString("ReaderLocation"));
-                r.setReaderType(rs.getString("ReaderType"));
-                r.setNoOfAntennas(rs.getInt("NoOfAntennas"));
-                r.setTransmitPower(rs.getInt("TransmitPower"));
-                r.setFirmwareVersion(rs.getString("FirmwareVersion"));
-                r.setMacAddress(rs.getString("MacAddress"));
-                r.setInstallationDate(rs.getDate("InstallationDate"));
-                r.setStatus(rs.getInt("Status"));
+				r.setReaderID(rs.getInt("ReaderID"));
+				r.setReaderName(rs.getString("ReaderName"));
+				r.setReaderModel(rs.getString("ReaderModel"));
+				r.setReaderIP(rs.getString("ReaderIP"));
+				r.setReaderPort(rs.getInt("ReaderPort"));
+				r.setReaderLocation(rs.getString("ReaderLocation"));
+				r.setReaderType(rs.getString("ReaderType"));
+				r.setNoOfAntennas(rs.getInt("NoOfAntennas"));
+				r.setTransmitPower(rs.getInt("TransmitPower"));
+				r.setFirmwareVersion(rs.getString("FirmwareVersion"));
+				r.setMacAddress(rs.getString("MacAddress"));
+				r.setInstallationDate(rs.getDate("InstallationDate"));
+				r.setStatus(rs.getInt("Status"));
 
-                list.add(r);
-            }
+				list.add(r);
+			}
 
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 
-        return list;
-    }
-    public void insertReader(ReaderConfigModel r){
+		return list;
+	}
 
-        try(Connection con = ConnectDB.getConnection()){
+	public void insertReader(ReaderConfigModel r) {
 
-            String sql = "INSERT INTO RFID_Reader_Config "
-                    + "(ReaderName,ReaderModel,ReaderIP,ReaderPort,"
-                    + "ReaderLocation,ReaderType,NoOfAntennas,"
-                    + "TransmitPower,FirmwareVersion,MacAddress,"
-                    + "InstallationDate,Status)"
-                    + "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
+		System.out.println(r.toString());
+		try (Connection con = ConnectDB.getConnection()) {
 
-            PreparedStatement ps = con.prepareStatement(sql);
+			String sql = "INSERT INTO RFID_Reader_Config " + "(ReaderName,ReaderModel,ReaderIP,ReaderPort,"
+					+ "ReaderLocation,ReaderType,NoOfAntennas," + "TransmitPower,FirmwareVersion,MacAddress,"
+					+ "InstallationDate,Status)" + "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
 
-            ps.setString(1,r.getReaderName());
-            ps.setString(2,r.getReaderModel());
-            ps.setString(3,r.getReaderIP());
-            ps.setInt(4,r.getReaderPort());
-            ps.setString(5,r.getReaderLocation());
-            ps.setString(6,r.getReaderType());
-            ps.setInt(7,r.getNoOfAntennas());
-            ps.setInt(8,r.getTransmitPower());
-            ps.setString(9,r.getFirmwareVersion());
-            ps.setString(10,r.getMacAddress());
-            ps.setDate(11,new java.sql.Date(r.getInstallationDate().getTime()));
-            ps.setInt(12,r.getStatus());
+			PreparedStatement ps = con.prepareStatement(sql);
 
-            ps.executeUpdate();
+			ps.setString(1, r.getReaderName());
+			ps.setString(2, r.getReaderModel());
+			ps.setString(3, r.getReaderIP());
+			ps.setInt(4, r.getReaderPort());
+			ps.setString(5, r.getReaderLocation());
+			ps.setString(6, r.getReaderType());
+			ps.setInt(7, r.getNoOfAntennas());
+			ps.setInt(8, r.getTransmitPower());
+			ps.setString(9, r.getFirmwareVersion());
+			ps.setString(10, r.getMacAddress());
+			if (r.getInstallationDate() != null) {
+	            ps.setDate(11, new java.sql.Date(r.getInstallationDate().getTime()));
+	        } else {
+	            ps.setNull(11, java.sql.Types.DATE);
+	        }
+			ps.setInt(12, r.getStatus());
 
-        }catch(Exception e){
-            e.printStackTrace();
-        }
+			ps.executeUpdate();
 
-    }
-    
-    public void updateReader(ReaderConfigModel r){
-    	System.out.println("Updating Reader ID: " + r.getReaderID());
-    	System.out.println("Reader Name: " + r.getReaderName());
-    	System.out.println("Reader IP: " + r.getReaderIP());
-        try(Connection con = ConnectDB.getConnection()){
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 
-            String sql="UPDATE RFID_Reader_Config SET "
-                    +"ReaderName=?,ReaderModel=?,ReaderIP=?,ReaderPort=?,"
-                    +"ReaderLocation=?,ReaderType=?,NoOfAntennas=?,"
-                    +"TransmitPower=?,FirmwareVersion=?,MacAddress=?,"
-                    +"InstallationDate=?,Status=? WHERE ReaderIP=?";
+	}
 
-            PreparedStatement ps=con.prepareStatement(sql);
+	public void updateReader(ReaderConfigModel r) {
+  System.out.println("reader id"+r.getReaderID());
+  System.out.println("ReaderName: " + r.getReaderName());
+  System.out.println("ReaderIP: " + r.getReaderIP());
+  System.out.println("ReaderPort: " + r.getReaderPort());
+  System.out.println("Location: " + r.getReaderLocation());
+  System.out.println("Status: " + r.getStatus());
+		try (Connection con = ConnectDB.getConnection()) {
+			System.out.println("DB URL: " + con.getMetaData().getURL());
+			String sql = "UPDATE RFID_Reader_Config SET " + "ReaderName=?,ReaderModel=?,ReaderIP=?,ReaderPort=?,"
+					+ "ReaderLocation=?,ReaderType=?,NoOfAntennas=?,"
+					+ "TransmitPower=?,FirmwareVersion=?,MacAddress=?,"
+					+ "InstallationDate=?,Status=? WHERE ReaderID=?";
 
-            ps.setString(1,r.getReaderName());
-            ps.setString(2,r.getReaderModel());
-            ps.setString(3,r.getReaderIP());
-            ps.setInt(4,r.getReaderPort());
-            ps.setString(5,r.getReaderLocation());
-            ps.setString(6,r.getReaderType());
-            ps.setInt(7,r.getNoOfAntennas());
-            ps.setInt(8,r.getTransmitPower());
-            ps.setString(9,r.getFirmwareVersion());
-            ps.setString(10,r.getMacAddress());
+			PreparedStatement ps = con.prepareStatement(sql);
 
-            if(r.getInstallationDate()!=null){
-                ps.setDate(11,new java.sql.Date(r.getInstallationDate().getTime()));
-            }else{
-                ps.setNull(11,java.sql.Types.DATE);
-            }
+			ps.setString(1, r.getReaderName());
+			ps.setString(2, r.getReaderModel());
+			ps.setString(3, r.getReaderIP());
+			ps.setInt(4, r.getReaderPort());
+			ps.setString(5, r.getReaderLocation());
+			ps.setString(6, r.getReaderType());
+			ps.setInt(7, r.getNoOfAntennas());
+			ps.setInt(8, r.getTransmitPower());
+			ps.setString(9, r.getFirmwareVersion());
+			ps.setString(10, r.getMacAddress());
 
-            ps.setInt(12,r.getStatus());
-            ps.setString(13,r.getReaderIP());
+			if (r.getInstallationDate() != null) {
+				ps.setDate(11, new java.sql.Date(r.getInstallationDate().getTime()));
+			} else {
+				ps.setNull(11, java.sql.Types.DATE);
+			}
 
-            System.out.println("Updating ReaderID: "+r.getReaderID());
+			ps.setInt(12, r.getStatus());
+			ps.setInt(13, r.getReaderID()); // Correct WHERE condition
 
-            int rows = ps.executeUpdate();
-            System.out.println("Rows updated: "+rows);
+			int rows = ps.executeUpdate();
+			System.out.println("Rows updated: " + rows);
 
-        }catch(Exception e){
-            e.printStackTrace();
-        }
-
-    }
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
 
 	/*
 	 * public void updateReader(ReaderConfigModel r){
@@ -156,23 +157,22 @@ public class ReaderConfigDao {
 	 * 
 	 * }
 	 */
-    public void deleteReader(String ip){
+	public void deleteReader(int ip) {
+System.out.println("ip"+ip);
+		try (Connection con = ConnectDB.getConnection()) {
 
-        try(Connection con = ConnectDB.getConnection()){
+			String sql = "DELETE FROM RFID_Reader_Config WHERE ReaderID=?";
 
-            String sql="DELETE FROM RFID_Reader_Config WHERE ReaderIP=?";
+			PreparedStatement ps = con.prepareStatement(sql);
 
-            PreparedStatement ps=con.prepareStatement(sql);
+			ps.setInt(1, ip);
 
-            ps.setString(1,ip);
+			ps.executeUpdate();
 
-            ps.executeUpdate();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 
-        }catch(Exception e){
-            e.printStackTrace();
-        }
+	}
 
-    }
-
-		    
 }

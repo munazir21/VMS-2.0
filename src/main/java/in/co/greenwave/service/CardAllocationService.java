@@ -9,6 +9,7 @@ import in.co.greenwave.model.GateApiModel;
 import in.co.greenwave.model.GateApiModel.MultiMaterialDetail;
 import in.co.greenwave.model.PathInfoModel;
 import in.co.greenwave.model.PlantModel;
+import in.co.greenwave.model.VehicleDataModel;
 import in.co.greenwave.utility.CardStatusModel;
 
 public class CardAllocationService {
@@ -48,15 +49,23 @@ public class CardAllocationService {
 		cardAllocationDao.insertMaterialDetails(gateSlip, materials);
 
 	}
-	public boolean deallocateCard(String tag){
+	public boolean deallocateCard(String tag,String user,String etweight,String ltweight,String unit){
 
-	    return cardAllocationDao.deallocateCard(tag);
+	    return cardAllocationDao.deallocateCard(tag,user, etweight, ltweight, unit);
 
 	}
 	
 	public boolean isCardActive(String tag) {
 		return cardAllocationDao.isCardActive(tag);
 	}
+	  public List<VehicleDataModel> getActiveVehicles() {
 
+	        return cardAllocationDao.getActiveVehicles();
+	    }
+
+	    public List<CardStatusModel> getVehicleStatus(String vehicleNo, String gateSlipNo) {
+
+	        return cardAllocationDao.getVehicleStatus(vehicleNo, gateSlipNo);
+	    }
   
 }

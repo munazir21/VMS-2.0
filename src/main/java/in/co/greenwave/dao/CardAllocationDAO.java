@@ -7,10 +7,12 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 
+import in.co.greenwave.model.DeallocationApiModel;
 import in.co.greenwave.model.GateApiModel;
 import in.co.greenwave.model.GateApiModel.MultiMaterialDetail;
 import in.co.greenwave.model.PathInfoModel;
 import in.co.greenwave.model.PlantModel;
+import in.co.greenwave.model.VehicleDataModel;
 import in.co.greenwave.utility.CardStatusModel;
 
 public class CardAllocationDAO {
@@ -256,8 +258,201 @@ public class CardAllocationDAO {
 	 * return false; }
 	 */
 
-	public boolean deallocateCard(String tag) {
+	/*
+	 * public boolean deallocateCard(String tag) {
+	 * 
+	 * try (Connection con = ConnectDB.getConnection()) {
+	 * 
+	 * 1️⃣ Get PathCode String pathSql =
+	 * "SELECT PathCode, GateSlipNo FROM TITO_Data WHERE RFID_Tag=? AND Active=1";
+	 * 
+	 * PreparedStatement ps1 = con.prepareStatement(pathSql); ps1.setString(1, tag);
+	 * 
+	 * ResultSet rs1 = ps1.executeQuery();
+	 * 
+	 * if (!rs1.next()) { return false; }
+	 * 
+	 * String pathCode = rs1.getString("PathCode"); String gateSlip =
+	 * rs1.getString("GateSlipNo");
+	 * 
+	 * 2️⃣ Get all path locations ordered String pathLocSql =
+	 * "SELECT LocationCode FROM PathInfo WHERE PathCode=? ORDER BY Sequence";
+	 * 
+	 * PreparedStatement ps2 = con.prepareStatement(pathLocSql); ps2.setString(1,
+	 * pathCode);
+	 * 
+	 * ResultSet rs2 = ps2.executeQuery();
+	 * 
+	 * List<String> locations = new ArrayList<>();
+	 * 
+	 * while (rs2.next()) { locations.add(rs2.getString("LocationCode")); }
+	 * 
+	 * if (locations.size() < 2) { return false; }
+	 * 
+	 * String firstLocation = locations.get(0); String secondLastLocation =
+	 * locations.get(locations.size() - 2); String lastLocation =
+	 * locations.get(locations.size() - 1);
+	 * 
+	 * 3️⃣ Check completed locations String doneSql =
+	 * "SELECT LocationCode FROM TITO_Details WHERE RFID_Tag=? AND GateSlip=?";
+	 * 
+	 * PreparedStatement ps3 = con.prepareStatement(doneSql);
+	 * 
+	 * ps3.setString(1, tag); ps3.setString(2, gateSlip);
+	 * 
+	 * ResultSet rs3 = ps3.executeQuery();
+	 * 
+	 * List<String> completed = new ArrayList<>();
+	 * 
+	 * while (rs3.next()) { completed.add(rs3.getString("LocationCode")); }
+	 * 
+	 * 4️⃣ Check if second last location completed if
+	 * (!completed.contains(secondLastLocation)) { return false; }
+	 * 
+	 * 5️⃣ Check if first and last location same (MG) if
+	 * (!firstLocation.equals(lastLocation)) { return false; }
+	 * 
+	 * 6️⃣ Insert exit gate scan
+	 * 
+	 * String insertSql =
+	 * "INSERT INTO TITO_Details (GateSlip, RFID_Tag, LocationCode, TimeStamp, processed) "
+	 * + "VALUES (?,?,?,?,?)";
+	 * 
+	 * PreparedStatement ps4 = con.prepareStatement(insertSql);
+	 * 
+	 * ps4.setString(1, gateSlip); ps4.setString(2, tag); ps4.setString(3,
+	 * lastLocation); ps4.setTimestamp(4, new
+	 * java.sql.Timestamp(System.currentTimeMillis())); ps4.setInt(5, 1);
+	 * 
+	 * ps4.executeUpdate();
+	 * 
+	 * 7️⃣ Deallocate card
+	 * 
+	 * String updateSql = "UPDATE TITO_Data SET Active=0 WHERE RFID_Tag=?";
+	 * 
+	 * PreparedStatement ps5 = con.prepareStatement(updateSql); ps5.setString(1,
+	 * tag);
+	 * 
+	 * ps5.executeUpdate();
+	 * 
+	 * return true;
+	 * 
+	 * } catch (Exception e) { e.printStackTrace(); }
+	 * 
+	 * return false; }
+	 */
 
+	/*  this is new best card delation method
+	 * public boolean deallocateCard(String tag, String user) {
+	 * 
+	 * try (Connection con = ConnectDB.getConnection()) {
+	 * 
+	 * 1️⃣ Get PathCode + GateSlip String pathSql =
+	 * "SELECT PathCode, GateSlipNo FROM TITO_Data WHERE RFID_Tag=? AND Active=1";
+	 * 
+	 * PreparedStatement ps1 = con.prepareStatement(pathSql); ps1.setString(1, tag);
+	 * 
+	 * ResultSet rs1 = ps1.executeQuery();
+	 * 
+	 * if (!rs1.next()) { return false; }
+	 * 
+	 * String pathCode = rs1.getString("PathCode"); String gateSlip =
+	 * rs1.getString("GateSlipNo");
+	 * 
+	 * 2️⃣ Get Full Path String pathLocSql =
+	 * "SELECT LocationCode FROM PathInfo WHERE PathCode=? ORDER BY Sequence";
+	 * 
+	 * PreparedStatement ps2 = con.prepareStatement(pathLocSql); ps2.setString(1,
+	 * pathCode);
+	 * 
+	 * ResultSet rs2 = ps2.executeQuery();
+	 * 
+	 * List<String> locations = new ArrayList<>();
+	 * 
+	 * while (rs2.next()) { locations.add(rs2.getString("LocationCode")); }
+	 * 
+	 * if (locations.size() < 2) { return false; }
+	 * 
+	 * String firstLocation = locations.get(0); // MG_02 String secondLastLocation =
+	 * locations.get(locations.size() - 2); // WB_02 String lastLocation =
+	 * locations.get(locations.size() - 1); // MG_02
+	 * 
+	 * 3️⃣ Get completed locations String doneSql =
+	 * "SELECT LocationCode FROM TITO_Details WHERE RFID_Tag=? AND GateSlip=?";
+	 * 
+	 * PreparedStatement ps3 = con.prepareStatement(doneSql); ps3.setString(1, tag);
+	 * ps3.setString(2, gateSlip);
+	 * 
+	 * ResultSet rs3 = ps3.executeQuery();
+	 * 
+	 * List<String> completed = new ArrayList<>();
+	 * 
+	 * while (rs3.next()) { completed.add(rs3.getString("LocationCode")); }
+	 * 
+	 * 4️⃣ Get latest scanned location (IMPORTANT) String lastScannedLocation =
+	 * null;
+	 * 
+	 * String lastLocSql =
+	 * "SELECT TOP 1 LocationCode FROM TITO_Details WHERE RFID_Tag=? AND GateSlip=? ORDER BY TimeStamp DESC"
+	 * ;
+	 * 
+	 * PreparedStatement psLast = con.prepareStatement(lastLocSql);
+	 * psLast.setString(1, tag); psLast.setString(2, gateSlip);
+	 * 
+	 * ResultSet rsLast = psLast.executeQuery();
+	 * 
+	 * if (rsLast.next()) { lastScannedLocation = rsLast.getString("LocationCode");
+	 * }
+	 * 
+	 * ================= VALIDATION =================
+	 * 
+	 * // ✅ Must reach WB_02 (second last) if
+	 * (!completed.contains(secondLastLocation)) {
+	 * System.out.println("❌ Vehicle did NOT reach second last location (WB_02)");
+	 * return false; }
+	 * 
+	 * // ✅ Must currently be at MG_02 (exit gate) if
+	 * (!lastLocation.equals(lastScannedLocation)) {
+	 * System.out.println("❌ Vehicle NOT at exit gate (MG_02)"); return false; }
+	 * 
+	 * // ✅ Safety: Entry and Exit should be same gate if
+	 * (!firstLocation.equals(lastLocation)) {
+	 * System.out.println("❌ Entry and Exit gate mismatch"); return false; }
+	 * 
+	 * 5️⃣ Insert EXIT scan (optional if already scanned) String insertSql =
+	 * "INSERT INTO TITO_Details (GateSlip, RFID_Tag, LocationCode, TimeStamp, processed) VALUES (?,?,?,?,?)"
+	 * ;
+	 * 
+	 * PreparedStatement ps4 = con.prepareStatement(insertSql);
+	 * 
+	 * ps4.setString(1, gateSlip); ps4.setString(2, tag); ps4.setString(3,
+	 * lastLocation); ps4.setTimestamp(4, new
+	 * java.sql.Timestamp(System.currentTimeMillis())); ps4.setInt(5, 1);
+	 * 
+	 * ps4.executeUpdate();
+	 * 
+	 * 6️⃣ Deallocate card String updateSql = "UPDATE TITO_Data " +
+	 * "SET Active=0, DeallocatedBy=?, DeallocatedTime=GETDATE() " +
+	 * "WHERE RFID_Tag=?";
+	 * 
+	 * PreparedStatement ps5 = con.prepareStatement(updateSql);
+	 * 
+	 * ps5.setString(1, user); ps5.setString(2, tag);
+	 * 
+	 * ps5.executeUpdate();
+	 * 
+	 * System.out.println("✅ Card Deallocated Successfully");
+	 * 
+	 * return true;
+	 * 
+	 * } catch (Exception e) { e.printStackTrace(); }
+	 * 
+	 * return false; }
+	 */
+	public boolean deallocateCard(String tag, String user,
+            String inWeight, String outWeight, String unit) {
+		  // you must fetch
+		
 		try (Connection con = ConnectDB.getConnection()) {
 
 			/* 1️⃣ Get PathCode */
@@ -274,8 +469,11 @@ public class CardAllocationDAO {
 
 			String pathCode = rs1.getString("PathCode");
 			String gateSlip = rs1.getString("GateSlipNo");
+		       // String vehicleType1 = rs1.getString("vehicleType");
+		       // System.out.println("vehicleType1"+vehicleType1);
+		        
 
-			/* 2️⃣ Get all path locations ordered */
+			/* 2️⃣ Get Path Locations */
 			String pathLocSql = "SELECT LocationCode FROM PathInfo WHERE PathCode=? ORDER BY Sequence";
 
 			PreparedStatement ps2 = con.prepareStatement(pathLocSql);
@@ -297,11 +495,10 @@ public class CardAllocationDAO {
 			String secondLastLocation = locations.get(locations.size() - 2);
 			String lastLocation = locations.get(locations.size() - 1);
 
-			/* 3️⃣ Check completed locations */
+			/* 3️⃣ Completed Locations */
 			String doneSql = "SELECT LocationCode FROM TITO_Details WHERE RFID_Tag=? AND GateSlip=?";
 
 			PreparedStatement ps3 = con.prepareStatement(doneSql);
-
 			ps3.setString(1, tag);
 			ps3.setString(2, gateSlip);
 
@@ -313,20 +510,17 @@ public class CardAllocationDAO {
 				completed.add(rs3.getString("LocationCode"));
 			}
 
-			/* 4️⃣ Check if second last location completed */
+			/* 4️⃣ Validation */
 			if (!completed.contains(secondLastLocation)) {
 				return false;
 			}
 
-			/* 5️⃣ Check if first and last location same (MG) */
 			if (!firstLocation.equals(lastLocation)) {
 				return false;
 			}
 
-			/* 6️⃣ Insert exit gate scan */
-
-			String insertSql = "INSERT INTO TITO_Details (GateSlip, RFID_Tag, LocationCode, TimeStamp, processed) "
-					+ "VALUES (?,?,?,?,?)";
+			/* 5️⃣ Insert EXIT scan */
+			String insertSql = "INSERT INTO TITO_Details (GateSlip, RFID_Tag, LocationCode, TimeStamp, processed) VALUES (?,?,?,?,?)";
 
 			PreparedStatement ps4 = con.prepareStatement(insertSql);
 
@@ -337,16 +531,33 @@ public class CardAllocationDAO {
 			ps4.setInt(5, 1);
 
 			ps4.executeUpdate();
+	
+			 String update = "UPDATE TITO_Data SET Active=0, " +
+                     "InWeight=?, OutWeight=?, Unit=?, " +
+                     "DeallocatedBy=?, DeallocatedTime=GETDATE() " +
+                     "WHERE RFID_Tag=?";
 
-			/* 7️⃣ Deallocate card */
+	        
+			/* 6️⃣ Deallocate WITH USER INFO */
 
-			String updateSql = "UPDATE TITO_Data SET Active=0 WHERE RFID_Tag=?";
+			PreparedStatement ps5 = con.prepareStatement(update);
 
-			PreparedStatement ps5 = con.prepareStatement(updateSql);
-			ps5.setString(1, tag);
+			ps5.setString(1, inWeight);
+			ps5.setString(2, outWeight);
+			ps5.setString(3, unit);
+			ps5.setString(4, user);
+			ps5.setString(5, tag);
 
-			ps5.executeUpdate();
+	        ps5.executeUpdate();
+	        /* 7️⃣ UPDATE TAG STATUS (FREE CARD) */
 
+	        String tagUpdate = "UPDATE TagBank SET Status=0 WHERE RFID_Tag=?";
+
+	        PreparedStatement ps6 = con.prepareStatement(tagUpdate);
+
+	        ps6.setString(1, tag);
+
+	        ps6.executeUpdate();
 			return true;
 
 		} catch (Exception e) {
@@ -412,43 +623,54 @@ public class CardAllocationDAO {
 	 * 
 	 * return list; }
 	 */
-	public List<CardStatusModel> getCardStatus(String tag){
+	public List<CardStatusModel> getCardStatus(String tag) {
 
-	    List<CardStatusModel> list = new ArrayList<>();
+		List<CardStatusModel> list = new ArrayList<>();
 
-	    try(Connection con = ConnectDB.getConnection()){
+		if (tag == null || tag.trim().isEmpty()) {
+			System.out.println("Tag is null or empty");
+			return list;
+		}
 
-	        String sql =
-	        "SELECT p.LocationCode," +
-	        "CASE WHEN p.Sequence <= d.CompletedCount THEN 'DONE' ELSE 'PENDING' END AS Status " +
-	        "FROM PathInfo p " +
-	        "JOIN TITO_Data t ON p.PathCode = t.PathCode " +
-	        "LEFT JOIN (SELECT RFID_Tag, GateSlip, COUNT(*) CompletedCount " +
-	        "FROM TITO_Details WHERE RFID_Tag=? GROUP BY RFID_Tag, GateSlip) d ON 1=1 " +
-	        "WHERE t.RFID_Tag=? AND t.Active=1 " +
-	        "ORDER BY p.Sequence";
+		tag = tag.trim().toUpperCase();
 
-	        PreparedStatement ps = con.prepareStatement(sql);
-	        ps.setString(1, tag);
-	        ps.setString(2, tag);
+		System.out.println("Fetching card status for tag: " + tag);
 
-	        ResultSet rs = ps.executeQuery();
+		try (Connection con = ConnectDB.getConnection()) {
 
-	        while(rs.next()){
+			String sql = "SELECT p.LocationCode, " + "CASE "
+					+ "   WHEN p.Sequence <= ISNULL(d.CompletedCount,0) THEN 'DONE' " + "   ELSE 'PENDING' "
+					+ "END AS Status " + "FROM PathInfo p " + "JOIN TITO_Data t ON p.PathCode = t.PathCode "
+					+ "LEFT JOIN ( " + "   SELECT RFID_Tag, COUNT(*) CompletedCount " + "   FROM TITO_Details "
+					+ "   WHERE RFID_Tag = ? " + "   GROUP BY RFID_Tag " + ") d ON d.RFID_Tag = t.RFID_Tag "
+					+ "WHERE t.RFID_Tag = ? " + "AND t.Active = 1 " + "ORDER BY p.Sequence";
 
-	            CardStatusModel model = new CardStatusModel();
-	            model.setLocationCode(rs.getString("LocationCode"));
-	            model.setStatus(rs.getString("Status"));
+			PreparedStatement ps = con.prepareStatement(sql);
 
-	            list.add(model);
-	        }
+			ps.setString(1, tag);
+			ps.setString(2, tag);
 
-	    }catch(Exception e){
-	        e.printStackTrace();
-	    }
+			ResultSet rs = ps.executeQuery();
 
-	    return list;
+			while (rs.next()) {
+
+				CardStatusModel model = new CardStatusModel();
+
+				model.setLocationCode(rs.getString("LocationCode"));
+				model.setStatus(rs.getString("Status"));
+
+				list.add(model);
+			}
+
+			System.out.println("Total status rows fetched: " + list.size());
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return list;
 	}
+
 	public boolean isCardActive(String tag) {
 
 		try (Connection con = ConnectDB.getConnection()) {
@@ -467,5 +689,98 @@ public class CardAllocationDAO {
 		}
 
 		return false;
+	}
+
+	public boolean isTagRegistered(String tagId) {
+
+		boolean exists = false;
+
+		try (Connection con = ConnectDB.getConnection()) {
+
+			String sql = "SELECT COUNT(*) FROM TAG_BANK WHERE TAG_ID = ?";
+
+			PreparedStatement ps = con.prepareStatement(sql);
+			ps.setString(1, tagId);
+
+			ResultSet rs = ps.executeQuery();
+
+			if (rs.next()) {
+				exists = rs.getInt(1) > 0;
+			}
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return exists;
+	}
+
+	public List<VehicleDataModel> getActiveVehicles() {
+
+		List<VehicleDataModel> list = new ArrayList<>();
+
+		try (Connection con = ConnectDB.getConnection()) {
+
+			String sql = "SELECT VehicleNo, GateSlipNo FROM TITO_Data WHERE Active = 1";
+
+			PreparedStatement ps = con.prepareStatement(sql);
+			ResultSet rs = ps.executeQuery();
+
+			while (rs.next()) {
+
+				VehicleDataModel model = new VehicleDataModel();
+
+				model.setVehicleNo(rs.getString("VehicleNo"));
+				model.setGateSlipNo(rs.getString("GateSlipNo"));
+
+				list.add(model);
+			}
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return list;
+	}
+
+	public List<CardStatusModel> getVehicleStatus(String vehicleNo, String gateSlipNo) {
+
+		List<CardStatusModel> list = new ArrayList<>();
+
+		try (Connection con = ConnectDB.getConnection()) {
+
+			String sql = "SELECT p.LocationCode, " + "CASE "
+					+ "   WHEN p.Sequence <= ISNULL(d.CompletedCount,0) THEN 'DONE' " + "   ELSE 'PENDING' "
+					+ "END AS Status " + "FROM PathInfo p " + "JOIN TITO_Data t ON p.PathCode = t.PathCode "
+					+ "LEFT JOIN ( " + "   SELECT RFID_Tag, COUNT(*) CompletedCount " + "   FROM TITO_Details td "
+					+ "   JOIN TITO_Data tt ON td.RFID_Tag = tt.RFID_Tag "
+					+ "   WHERE tt.VehicleNo = ? AND tt.GateSlipNo = ? " + "   GROUP BY RFID_Tag "
+					+ ") d ON d.RFID_Tag = t.RFID_Tag " + "WHERE t.VehicleNo = ? " + "AND t.GateSlipNo = ? "
+					+ "AND t.Active = 1 " + "ORDER BY p.Sequence";
+
+			PreparedStatement ps = con.prepareStatement(sql);
+
+			ps.setString(1, vehicleNo);
+			ps.setString(2, gateSlipNo);
+			ps.setString(3, vehicleNo);
+			ps.setString(4, gateSlipNo);
+
+			ResultSet rs = ps.executeQuery();
+
+			while (rs.next()) {
+
+				CardStatusModel model = new CardStatusModel();
+
+				model.setLocationCode(rs.getString("LocationCode"));
+				model.setStatus(rs.getString("Status"));
+
+				list.add(model);
+			}
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return list;
 	}
 }

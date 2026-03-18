@@ -1,14 +1,20 @@
 package in.co.greenwave.dao;
 
 
+import java.io.Serializable;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
 
-public class UserDao {
+public class UserDao implements Serializable {
 
-    public boolean validateUser(String userId, String encodedPassword) {
+    /**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+	public boolean validateUser(String userId, String encodedPassword) {
 
         String sql = "SELECT USER_ID FROM VMS_USERS WHERE USER_ID = ? AND PASSWORD = ? AND ACTIVE = 1";
 

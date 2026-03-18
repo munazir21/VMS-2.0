@@ -61,6 +61,7 @@ import com.mot.rfid.api3.TagStorageSettings;
 import com.mot.rfid.api3.TriggerInfo;
 
 import in.co.greenwave.dao.TagRegisterDao;
+import in.co.greenwave.model.DeallocationApiModel;
 import in.co.greenwave.model.GateApiModel;
 import in.co.greenwave.model.GateApiModel.MultiMaterialDetail;
 import in.co.greenwave.model.PathInfoModel;
@@ -107,10 +108,21 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 	private String sapClientNo = PropertyLoader.get("sap.client.no");
 	private String sapUserId = PropertyLoader.get("sap.user.id");
 	private String sapUserPass = PropertyLoader.get("sap.user.password");
-	private String sapApi = PropertyLoader.get("sap.entry.api");
+	private String sapApiEntry = PropertyLoader.get("sap.entry.api");
+	private String sapApiEntryExist = PropertyLoader.get("sap.exit.api");
 	private TagRegisterService tagService = new TagRegisterService();
 
 	ANTENNA_EVENT_TYPE s;
+
+	private boolean cardNotRegistered = false;
+
+	public boolean isCardNotRegistered() {
+		return cardNotRegistered;
+	}
+
+	public void setCardNotRegistered(boolean cardNotRegistered) {
+		this.cardNotRegistered = cardNotRegistered;
+	}
 
 	private List<CardStatusModel> cardStatusList;
 
@@ -474,7 +486,7 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 	public void startReading() {
 
 		System.out.println("Start Reading clicked");
-
+		startReadingdisable = false;
 		if (reader == null || !reader.isConnected()) {
 
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN,
@@ -892,7 +904,7 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 		System.out.println("Plant code: " + plantcode);
 		String apiParam = "sap-client=" + sapClientNo + "&gateslip=" + gateSlipNo + "&plant=" + plantNo + "&vehtype="
 				+ vehicletype;
-		String apiOrg = sapApi + apiParam;
+		String apiOrg = sapApiEntry + apiParam;
 		String api = apiOrg; // change to api = apiOrg for production environment
 		System.out.println("Fetch API: " + apiOrg);
 
@@ -972,8 +984,10 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 	public void fetchDetailss() {
 		System.out.println("getPathDatagetPathDatagetPathData" + selectedPath);
 		System.out.println("Fetching Details...");
+		String lastTag = readerManager.getLastTag();
+		System.out.println("lastTag" + lastTag);
 		tag = "E280689400005014C8B3486A";
-		 cardStatusList = cardService.getCardStatus(tag);
+		cardStatusList = cardService.getCardStatus(lastTag);
 		String gateSlipNo = vehicleData.getGateSlipNo(); // Gate Slip No
 		String vehicleType = vehicleData.getVehicleType(); // Vehicle Type (LOADING/UNLOADING/TRANSFER)
 		String plantCode = vehicleData.getPlantCode(); // Plant Code
@@ -1112,7 +1126,7 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
 				}
-				startReadingdisable = true;
+				// startReadingdisable = true;
 
 				System.out.println("TAG DETECTED : " + cardNumber);
 
@@ -1121,34 +1135,163 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 		}
 	}
 
-	public void deallocateCard() {
+	public DeallocationApiModel callDeallocationAPI(String gateSlip, String vehicleType, String plant) {
 
-		String tag = readerManager.getLastTag();
+		DeallocationApiModel response = null;
 
-		boolean activeTrip = cardService.isCardActive(tag);
+		try {
 
-		if (!activeTrip) {
+			String apiParam = "sap-client=" + sapClientNo + "&gateslip=" + gateSlip + "&plant=" + plant + "&vehtype="
+					+ vehicleType;
 
-			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN,
-					"No Active Trip", "Card is not allocated. Please allocate first."));
+			String apiUrl = sapApiEntryExist + apiParam;
 
-			return;
+			URL url = new URL(apiUrl);
+
+			String userCredentials = sapUserId + ":" + sapUserPass;
+			String basicAuth = "Basic " + Base64.getEncoder().encodeToString(userCredentials.getBytes());
+
+			HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+
+			conn.setRequestMethod("GET");
+			conn.setRequestProperty("Authorization", basicAuth);
+			conn.setConnectTimeout(5000);
+			conn.setReadTimeout(5000);
+
+			if (conn.getResponseCode() == 200) {
+
+				BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+
+				StringBuilder json = new StringBuilder();
+				String line;
+
+				while ((line = br.readLine()) != null) {
+					json.append(line);
+				}
+
+				br.close();
+
+				Gson gson = new Gson();
+
+				// 🔥 IMPORTANT (your API returns ARRAY)
+				DeallocationApiModel[] arr = gson.fromJson(json.toString(), DeallocationApiModel[].class);
+
+				if (arr != null && arr.length > 0) {
+					response = arr[0]; // take first
+				}
+			}
+
+			conn.disconnect();
+
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 
-		boolean success = cardService.deallocateCard(tag);
-
-		if (success) {
-
-			FacesContext.getCurrentInstance().addMessage(null,
-					new FacesMessage(FacesMessage.SEVERITY_INFO, "Success", "Card Deallocated Successfully"));
-
-		} else {
-
-			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN,
-					"Path Incomplete", "Vehicle has not reached exit gate"));
-		}
+		return response;
 	}
 
+	/*
+	 * public void deallocateCard() { System.out.println("Gate Slip No: " +
+	 * vehicleData.getGateSlipNo()); System.out.println("Vehicle Type: " +
+	 * vehicleData.getVehicleType()); System.out.println("Plant Code: " +
+	 * vehicleData.getPlantCode()); String gateSlipNo = vehicleData.getGateSlipNo();
+	 * String vehicleType = vehicleData.getVehicleType(); String plantCode =
+	 * vehicleData.getPlantCode(); DeallocationApiModel callDeallocationAPI =
+	 * callDeallocationAPI(gateSlipNo, vehicleType, plantCode);
+	 * System.out.println("callDeallocationAPI" + callDeallocationAPI); String
+	 * etweight = callDeallocationAPI.getETWEIGHT(); String ltweight =
+	 * callDeallocationAPI.getLTWEIGHT(); String unit1 =
+	 * callDeallocationAPI.getUNIT1();
+	 * 
+	 * 
+	 * String tag = readerManager.getLastTag(); String user = (String)
+	 * FacesContext.getCurrentInstance().getExternalContext().getSessionMap()
+	 * .get("LOGGED_USER"); boolean activeTrip = cardService.isCardActive(tag);
+	 * 
+	 * if (!activeTrip) {
+	 * 
+	 * FacesContext.getCurrentInstance().addMessage(null, new
+	 * FacesMessage(FacesMessage.SEVERITY_WARN, "No Active Trip",
+	 * "Card is not allocated. Please allocate first."));
+	 * 
+	 * return; }
+	 * 
+	 * boolean success = cardService.deallocateCard(gateSlipNo, vehicleType,
+	 * etweight, ltweight, unit1);
+	 * 
+	 * if (success) {
+	 * 
+	 * FacesContext.getCurrentInstance().addMessage(null, new
+	 * FacesMessage(FacesMessage.SEVERITY_INFO, "Success",
+	 * "Card Deallocated Successfully"));
+	 * 
+	 * } else {
+	 * 
+	 * FacesContext.getCurrentInstance().addMessage(null, new
+	 * FacesMessage(FacesMessage.SEVERITY_WARN, "Path Incomplete",
+	 * "Vehicle has not reached exit gate")); } }
+	 */
+	
+	public void deallocateCard() {
+
+	    String tag = readerManager.getLastTag();
+	    String user = (String) FacesContext.getCurrentInstance()
+	            .getExternalContext().getSessionMap().get("LOGGED_USER");
+
+	    boolean activeTrip = cardService.isCardActive(tag);
+
+	    if (!activeTrip) {
+	        FacesContext.getCurrentInstance().addMessage(null,
+	                new FacesMessage(FacesMessage.SEVERITY_WARN,
+	                "No Active Trip", "Card is not allocated"));
+	        return;
+	    }
+
+	    // 🔥 CALL API
+	    DeallocationApiModel api = callDeallocationAPI(
+	            vehicleData.getGateSlipNo(),
+	            vehicleData.getVehicleType(),
+	            vehicleData.getPlantCode()
+	    );
+
+	    String inWeight = "0";
+	    String outWeight = "0";
+	    String unit = "";
+
+	    if (api != null) {
+	        inWeight = api.getETWEIGHT();
+	        outWeight = api.getLTWEIGHT();
+	        unit = api.getUNIT1();
+	    }
+
+	    // ✅ SINGLE CALL ONLY
+	    boolean success = cardService.deallocateCard(
+	            tag, user, inWeight, outWeight, unit
+	    );
+
+	    if (success) {
+	        FacesContext.getCurrentInstance().addMessage(null,
+	                new FacesMessage(FacesMessage.SEVERITY_INFO,
+	                "Success", "Card Deallocated Successfully"));
+	        // 🔥 RESET ALL DATA (IMPORTANT)
+	        vehicleData = new VehicleDataModel();   // clear form
+	        selectedPath = null;
+	        apiResponse = null;
+	        apiResponseFetched = false;
+	        enableDriverInput = false;
+	        cardStatusList = null;
+	        tag = null;
+
+	        // 🔥 CLEAR RFID LAST TAG (IMPORTANT)
+	        readerManager.setLastTag(null);
+	    } else {
+	        FacesContext.getCurrentInstance().addMessage(null,
+	                new FacesMessage(FacesMessage.SEVERITY_WARN,
+	                "Path Incomplete", "Vehicle has not reached exit"));
+	    }
+	}
+	
+	
 	public void checkBeforeDeallocate() {
 
 		String tag = readerManager.getLastTag();
@@ -1163,8 +1306,18 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 	/* Confirm deallocation */
 
 	public void confirmDeallocate() {
-
+		String gateSlipNo = vehicleData.getGateSlipNo();
+		String vehicleType = vehicleData.getVehicleType();
+		String plantCode = vehicleData.getPlantCode();
+		DeallocationApiModel callDeallocationAPI = callDeallocationAPI(gateSlipNo, vehicleType, plantCode);
+		System.out.println("callDeallocationAPI" + callDeallocationAPI);
+		String etweight = callDeallocationAPI.getETWEIGHT();
+		String ltweight = callDeallocationAPI.getLTWEIGHT();
+		String unit1 = callDeallocationAPI.getUNIT1();
+		
 		boolean allDone = true;
+		String user = (String) FacesContext.getCurrentInstance().getExternalContext().getSessionMap()
+				.get("LOGGED_USER");
 
 		for (CardStatusModel s : cardStatusList) {
 
@@ -1182,8 +1335,7 @@ public class ZebraRFIDConnection implements RfidEventsListener {
 			return;
 		}
 
-		boolean result = cardService.deallocateCard(tag);
-
+		boolean result = cardService.deallocateCard(gateSlipNo, vehicleType, etweight, ltweight, unit1);
 		if (result) {
 
 			FacesContext.getCurrentInstance().addMessage(null,

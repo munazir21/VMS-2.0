@@ -25,7 +25,7 @@ public class ReaderConfigService {
         dao.updateReader(r);
     }
 
-    public void deleteReader(String id){
-        dao.deleteReader(id);
+    public void deleteReader(int i){
+        dao.deleteReader(i);
     }
 }

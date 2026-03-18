@@ -110,6 +110,9 @@ html {
 		<!-- ===== FIXED SIZE CONTAINER (NO SCROLL) ===== -->
 
 		<h:form id="mainForm">
+			<p:poll interval="1" update="tagPanel registerDialog fetchBtn"
+				oncomplete="if(#{readerManager.cardNotRegistered == true}) PF('registerDialog').show();" />
+
 			<div
 				style="width: 1470px; height: 550px; margin: 0 auto; padding: 8px; box-sizing: border-box; font-family: Arial, sans-serif; font-size: 12px; background: #fafafa; border: 1px solid #ccc;">
 
@@ -144,30 +147,45 @@ html {
 						disabled="#{not readerManager.disconnectEnabled}" update="@form" />
 				</div>
 
-				<!-- OPERATIONS -->
-				<div class="rfid-card">
-					<div class="card-title">RFID Operations</div>
 
-					<p:commandButton value="Start Reading" icon="pi pi-play"
-						styleClass="btn btn-success"
-						style="
-        height:35px;
-        font-size:0.8rem;
-        background:#26A69A;
-        color:#FFFFFF;
-        border:none"
-						actionListener="#{tagBean.startReading}"
-						disabled="#{not readerManager.startEnabled}" update="@form" />
-					<p:commandButton value="Stop Reading" icon="pi pi-stop"
-						styleClass="btn btn-warning"
-						style="
-            height:35px;
-            font-size:0.8rem;
-            background:#EF5350;
-            color:#FFFFFF;
-            border:none;"
-						actionListener="#{tagBean.stopReading}"
-						disabled="#{not readerManager.stopEnabled}" update="@form" />
+				<div
+					style="display: flex; gap: 20px; align-items: flex-start; margin-bottom: 10px;">
+
+					<!-- RFID OPERATIONS -->
+					<div class="rfid-card"
+						style="padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+
+						<div class="card-title">RFID Operations</div>
+
+						<p:commandButton value="Start Reading" icon="pi pi-play"
+							style="height:35px;font-size:0.8rem;background:#26A69A;color:#FFFFFF;border:none"
+							actionListener="#{tagBean.startReading}"
+							disabled="#{not readerManager.startEnabled}" update="@form" />
+
+						<p:commandButton value="Stop Reading" icon="pi pi-stop"
+							style="height:35px;font-size:0.8rem;background:#EF5350;color:#FFFFFF;border:none;margin-left:8px;"
+							actionListener="#{tagBean.stopReading}"
+							disabled="#{not readerManager.stopEnabled}" update="@form" />
+
+					</div>
+
+
+					<!-- TAG DISPLAY -->
+					<p:panel id="tagPanel" header="RFID Tag"
+						style="width:300px;background:#f5f8ff;border:1px solid #d6e0f0;padding:2px; border-radius: 6px;">
+
+						<h:panelGrid columns="2" style="width:100%;">
+
+							<h:outputText value="Tag ID:"
+								style="font-weight:bold;font-size:11px;color:#555;" />
+
+							<h:outputText value="#{readerManager.lastTag}"
+								style="color:#2E7D32;font-size:11px;" />
+
+						</h:panelGrid>
+
+					</p:panel>
+
 				</div>
 
 
@@ -178,7 +196,19 @@ html {
 					<h:outputText value="#{ZebraRFID.readerStatusMessage}" />
 				</h:panelGroup>
 
+				<!-- 	<p:panel id="tagPanel" header="RFID Tag Status"
+					style="margin-bottom:10px">
 
+					<p:panelGrid columns="2" style="width:100%">
+
+						<h:outputText value="Tag ID :" style="font-weight:bold" />
+
+						<h:outputText value="#{readerManager.lastTag}"
+							style="color:#2E7D32;font-size:16px;font-weight:bold" />
+
+					</p:panelGrid>
+
+				</p:panel> -->
 				<!-- ===== INPUT SECTION ===== -->
 
 				<p:panel styleClass="excel-panel">
@@ -227,8 +257,8 @@ html {
 								<p:commandButton value="Fetch" styleClass="excel-button"
 									actionListener="#{ZebraRFID.fetchDetailss}"
 									style="font-size:1.0rem;" update="@form" process="@this"
-									partialSubmit="true"
-									disabled="#{not readerManager.startReadingdisable}" />
+									partialSubmit="true" id="fetchBtn"
+									 disabled="#{not readerManager.tagDetected or readerManager.cardNotRegistered}"  />
 							</p:column>
 						</p:row>
 					</p:panelGrid>
@@ -285,7 +315,52 @@ html {
 
 					</p:row>
 				</p:panel>
+				<!-- <p:panel id="tagPanel" header="RFID Tag Status">
 
+					<p:panelGrid columns="2">
+
+						<h:outputText value="Tag ID :" style="font-weight:bold" />
+
+						<h:outputText value="#{readerManager.lastTag}"
+							style="color:#2E7D32;font-size:16px;font-weight:bold" />
+
+					</p:panelGrid>
+
+					Card Not Registered Message
+						<h:panelGroup rendered="#{readerManager.cardNotRegistered}">
+
+						<h:outputText
+							value="⚠ Card Not Registered - Please register the card"
+							style="color:red;font-weight:bold;font-size:14px" />
+
+					</h:panelGroup>
+
+				</p:panel> -->
+				<p:dialog id="registerDialog" widgetVar="registerDialog"
+					header="Card Not Registered" modal="true"
+					visible="#{readerManager.cardNotRegistered}" closable="true"
+					width="350">
+
+					<h:panelGroup style="text-align:center">
+
+						<h:outputText value=" This RFID card is not registered."
+							style="font-size:16px;font-weight:bold;color:#e53935" />
+
+						<br />
+						<br />
+
+						<h:outputText value="Please register this card before allocation." />
+
+						<br />
+						<br />
+
+						<p:commandButton value="OK" icon="pi pi-check"
+							actionListener="#{readerManager.resetCardMessage}" update="@form"
+							onclick="PF('registerDialog').hide();" />
+
+					</h:panelGroup>
+
+				</p:dialog>
 				<!-- ===== MATERIAL TABLE ===== -->
 				<p:panel header="Material Details"
 					style="padding:4px;font-size:11px; height:10px; width:850px; margin-left:540px">
@@ -321,7 +396,7 @@ html {
 				<p:panel header="Card Status"
 					style="
         position: fixed;
-        top: 333px;
+        top: 373px;
         left: 34px;
         width: 260px;
         padding: 6px;
@@ -381,7 +456,7 @@ html {
 				<!-- ===== RIGHT : STATUS TABLE ===== -->
 				<p:panel header="Vehicle Path Status"
 					style="position:absolute;
-                top:335px;
+                top:375px;
                 left:305px;
                 width:260px;
                 padding:6px;

@@ -1,56 +1,60 @@
-<?xml version="1.0" encoding="ISO-8859-1" ?>
-
+<?xml version="1.0" encoding="UTF-8" ?>
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
 	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
 	xmlns:p="http://primefaces.org/ui"
 	xmlns:ui="http://java.sun.com/jsf/facelets" template="Main.xhtml">
+
+
 
 	<ui:define name="title">RFID Dashboard</ui:define>
 
 	<ui:define name="content">
+		<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 		<style>
 html {
-	font-size: 10px !important;
+	font-size: 12px !important;
 }
 
 .dashboard-container {
 	width: 95%;
 	margin: auto;
-	padding-top: 20px;
+	padding-top: 15px;
 }
 
 /* KPI GRID */
 .kpi-grid {
 	display: grid;
-	grid-template-columns: repeat(4, 1fr);
-	grid-gap: 20px;
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	gap: 12px;
 }
 
 /* CARD */
 .kpi-card {
 	background: white;
 	border-radius: 8px;
-	padding: 20px;
-	box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+	padding: 14px 10px;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 	text-align: center;
-	transition: 0.2s;
+	transition: .2s;
 }
 
 .kpi-card:hover {
 	transform: translateY(-3px);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 /* TITLE */
 .kpi-title {
-	font-size: 14px;
+	font-size: 12px;
 	color: #6c757d;
-	margin-bottom: 10px;
+	margin-bottom: 4px;
 }
 
 /* NUMBER */
 .kpi-number {
-	font-size: 32px;
+	font-size: 22px;
 	font-weight: bold;
 }
 
@@ -84,9 +88,78 @@ html {
 }
 
 .dashboard-title {
-	font-size: 22px;
+	font-size: 18px;
 	font-weight: bold;
-	margin-bottom: 20px;
+	margin-bottom: 15px;
+}
+
+.location-container {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.location-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	background: #f8f9fa;
+	padding: 8px 12px;
+	border-radius: 6px;
+	min-width: 150px;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.location-name {
+	font-size: 12px;
+	font-weight: 600;
+	color: #444;
+}
+
+.location-count {
+	background: #2196F3;
+	color: white;
+	font-size: 12px;
+	font-weight: bold;
+	padding: 3px 8px;
+	border-radius: 12px;
+}
+
+.vehicle-table {
+	font-size: 11px;
+	margin-top: 10px;
+}
+
+.vehicle-table .ui-datatable-data td {
+	padding: 4px 6px !important;
+}
+
+.location-icon {
+	color: #2196F3;
+	font-size: 12px;
+}
+
+.location-text {
+	font-weight: 600;
+	font-size: 11px;
+}
+
+.badge-done {
+	background: #4CAF50;
+	color: white;
+	padding: 2px 8px;
+	border-radius: 10px;
+	font-size: 10px;
+	font-weight: 600;
+}
+
+.badge-pending {
+	background: #FF9800;
+	color: white;
+	padding: 2px 8px;
+	border-radius: 10px;
+	font-size: 10px;
+	font-weight: 600;
 }
 </style>
 
@@ -152,11 +225,159 @@ html {
 				</div>
 
 			</div>
+			<p:panel header="Location Wise Active Vehicles"
+				style="margin-top:15px">
 
+				<div class="location-container">
+
+					<ui:repeat value="#{dashboard.locationVehicleList}" var="l">
+
+						<div class="location-item">
+
+							<div class="location-name">#{l.locationName}</div>
+
+							<div class="location-count">#{l.vehicleCount}</div>
+
+						</div>
+
+					</ui:repeat>
+
+				</div>
+
+			</p:panel>
 			<!-- AUTO REFRESH -->
 
 			<p:poll interval="10" update="@form" />
+		<div style="display:flex; gap:20px; align-items:flex-start; margin-top:20px;">
 
+    <!-- ================= LEFT SIDE ================= -->
+    <div style="width:350px;">
+
+        <!-- Vehicle Path Tracking Panel -->
+        <p:panel header="Vehicle Path Tracking" style="margin-bottom:10px;">
+
+            <h:panelGrid columns="2" cellpadding="8">
+
+                <h:outputText value="Select Vehicle" style="font-weight:bold" />
+
+                <p:selectOneMenu id="vehicleSelect"
+                    value="#{dashboard.selectedVehicleNo}" style="width:150px">
+
+                    <f:selectItem itemLabel="Select Vehicle" itemValue="" />
+
+                    <f:selectItems value="#{dashboard.vehicleList}" var="v"
+                        itemLabel="#{v.vehicleNo}"
+                        itemValue="#{v.vehicleNo}|#{v.gateSlipNo}" />
+
+                    <p:ajax listener="#{dashboard.loadVehicleStatus}"
+                        update="vehicleStatusTable" />
+                </p:selectOneMenu>
+
+            </h:panelGrid>
+
+        </p:panel>
+
+        <!-- Vehicle Status Table -->
+        <p:dataTable id="vehicleStatusTable"
+            value="#{dashboard.vehicleStatusList}"
+            var="s"
+            styleClass="vehicle-table"
+            rowHover="true"
+           >
+
+            <!-- Step -->
+            <p:column headerText="#" style="width:40px;text-align:center">
+                #{dashboard.vehicleStatusList.indexOf(s) + 1}
+            </p:column>
+
+            <!-- Location -->
+            <p:column headerText="Location">
+                <h:panelGroup style="display:flex;align-items:center;gap:6px">
+                    <i class="pi pi-map-marker location-icon"></i>
+                    <h:outputText value="#{s.locationCode}" styleClass="location-text"/>
+                </h:panelGroup>
+            </p:column>
+
+            <!-- Status -->
+            <p:column headerText="Status" style="text-align:center">
+
+                <h:panelGroup rendered="#{s.status eq 'DONE'}">
+                    <span class="badge-done">✔ Done</span>
+                </h:panelGroup>
+
+                <h:panelGroup rendered="#{s.status eq 'PENDING'}">
+                    <span class="badge-pending">⏳ Pending</span>
+                </h:panelGroup>
+
+            </p:column>
+
+        </p:dataTable>
+
+    </div>
+
+
+    <!-- ================= RIGHT SIDE ================= -->
+    <div style="flex:1;">
+
+        <p:panel header="Vehicle Assignment (Last 7 Days)">
+
+            <canvas id="vehicleChart"
+                style="width:100% !important; height:250px !important;"></canvas>
+
+        </p:panel>
+
+    </div>
+
+</div>
+			<h:outputScript>
+
+var labels = [
+<ui:repeat value="#{dashboard.chartLabels}" var="l" varStatus="s">
+"#{l}"#{!s.last ? ',' : ''}
+</ui:repeat>
+];
+
+var data = [
+<ui:repeat value="#{dashboard.chartData}" var="d" varStatus="s">
+#{d}#{!s.last ? ',' : ''}
+</ui:repeat>
+];
+
+var ctx = document.getElementById('vehicleChart').getContext('2d');
+
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'Vehicles Assigned',
+            data: data,
+            backgroundColor: [
+    '#a5d6a7',
+    '#90caf9',
+    '#ffcc80',
+    '#ce93d8',
+    '#ef9a9a',
+    '#80cbc4',
+    '#b0bec5'
+]
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                min: 0,     // 🔥 start
+                max: 30,   // 🔥 end
+                ticks: {
+                    stepSize: 10
+                }
+            }
+        }
+    }
+});
+
+</h:outputScript>
 		</h:form>
 
 	</ui:define>

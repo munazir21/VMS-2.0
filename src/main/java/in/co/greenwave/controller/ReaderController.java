@@ -10,23 +10,32 @@ import javax.faces.bean.ViewScoped;
 
 import org.primefaces.event.RowEditEvent;
 
+import java.io.Serializable;
 import java.util.List;
 
 @ManagedBean(name = "readerBean")
 @ViewScoped
-public class ReaderController {
+public class ReaderController  implements Serializable{
 
-    private List<ReaderConfigModel> readerList;
+    /**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+	private List<ReaderConfigModel> readerList;
 
     private ReaderConfigService service = new ReaderConfigService();
 
    
-    private ReaderConfigModel newReader = new ReaderConfigModel();
-
+    private ReaderConfigModel newReader;
     private ReaderConfigModel selectedReader;
 
     public ReaderConfigModel getNewReader() {
-        return newReader;
+    	 if(newReader == null){
+    	        newReader = new ReaderConfigModel();
+    	    }
+
+    	    return newReader;
     }
 
     public void setNewReader(ReaderConfigModel newReader) {
@@ -41,6 +50,10 @@ public class ReaderController {
     public void init(){
 
         readerList = service.getAllReaders();
+        if(newReader == null){
+            newReader = new ReaderConfigModel();
+        }
+
         if(selectedReader == null){
             selectedReader = new ReaderConfigModel();
         }
@@ -69,7 +82,8 @@ public class ReaderController {
 
     public void deleteReader(ReaderConfigModel r){
 System.out.println("deletel butoon on clcik");
-        service.deleteReader(r.getReaderIP());
+System.out.println("delete"+r);
+        service.deleteReader(r.getReaderID());
 
         readerList.remove(r);
 
@@ -83,14 +97,17 @@ System.out.println("deletel butoon on clcik");
     
     public void saveReader(){
 
-    	service.insertReader(newReader);
+        System.out.println("SAVE METHOD CALLED");
+
+        System.out.println("Reader Name: " + newReader);
+        System.out.println("Reader IP: " + newReader.getReaderIP());
+
+        service.insertReader(newReader);
 
         readerList = service.getAllReaders();
 
         newReader = new ReaderConfigModel();
-
     }
-    
 
     public ReaderConfigModel getSelectedReader() {
         return selectedReader;
@@ -111,8 +128,13 @@ System.out.println("deletel butoon on clcik");
     
     public void updateReader(){
         System.out.println("UPDATE METHOD CALLED");
+        System.out.println("Updated Name: " + selectedReader.getReaderName());
+        System.out.println("Updated IP: " + selectedReader.getReaderIP());
+        System.out.println("Updated Location: " + selectedReader.getReaderLocation());
         service.updateReader(selectedReader);
-        System.out.println("selectedReader"+selectedReader.getReaderIP());
+        System.out.println("selected reader"+selectedReader);
+        
+        System.out.println("selectedReader"+selectedReader.getMacAddress());
         readerList = service.getAllReaders();
     }
 }
