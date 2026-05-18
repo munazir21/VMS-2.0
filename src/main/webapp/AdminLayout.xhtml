@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title><ui:insert name="title">Admin Panel</ui:insert></title>
+
+    <style>
+    html {
+	font-size: 12px !important;
+}
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f5f7fb;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 10px 16px;
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .welcome {
+            font-size: 14px;
+            color: #374151;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background: transparent !important;
+            border: 1px solid #d1d5db !important;
+            color: #374151 !important;
+            border-radius: 20px !important;
+            padding: 6px 14px !important;
+        }
+
+        .menu-area {
+            background: #ffffff;
+            padding: 0 10px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .page-content {
+            padding: 16px;
+        }
+
+        .ui-tabmenu .ui-tabmenu-nav {
+            border: none !important;
+            background: transparent !important;
+        }
+    </style>
+</h:head>
+
+<h:body>
+
+    <div class="topbar">
+      
+
+        <div class="top-actions">
+            <h:outputText value="Welcome #{sessionScope.LOGGED_USER}"
+                          styleClass="welcome" />
+            <p:commandButton value="Logout"
+                             icon="pi pi-power-off"
+                             action="#{loginBean.logout}"
+                             styleClass="logout-btn" />
+        </div>
+    </div>
+
+    <div class="menu-area">
+        <p:tabMenu>
+
+            <p:menuitem value="Admin Dashboard"
+                        outcome="/admin/AdminDashboard.xhtml"
+                        icon="pi pi-home" />
+
+            <p:menuitem value="User Management"
+                        outcome="/admin/UserManagement.xhtml"
+                        icon="pi pi-users" />
+
+            <p:menuitem value="Location Master"
+                        outcome="/LocationMaster.xhtml"
+                        icon="pi pi-map-marker" />
+
+            <p:menuitem value="Path Master"
+                        outcome="/PathMaster.xhtml"
+                        icon="pi pi-share-alt" />
+
+            <p:menuitem value="Tag Register"
+                        outcome="/TagRegister.xhtml"
+                        icon="pi pi-tags" />
+
+            <p:menuitem value="Camera Config"
+                        outcome="/CameraConfig.xhtml"
+                        icon="pi pi-video" />
+
+            <p:menuitem value="Card Allocation"
+                        outcome="/CardAllocation.xhtml"
+                        icon="pi pi-id-card" />
+
+            <p:menuitem value="Reader Details"
+                        outcome="/ReaderDetails.xhtml"
+                        icon="pi pi-server" />
+
+            <p:menuitem value="Dashboard"
+                        outcome="/DashBoard.xhtml"
+                        icon="pi pi-desktop" />
+
+        </p:tabMenu>
+    </div>
+
+    <div class="page-content">
+        <ui:insert name="content" />
+    </div>
+
+</h:body>
+</html>

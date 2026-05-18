@@ -28,6 +28,7 @@ import javax.faces.bean.SessionScoped;
 import javax.faces.bean.ViewScoped;
 import javax.faces.context.FacesContext;
 import javax.faces.view.Location;
+import javax.management.MBeanServer;
 
 import org.apache.poi.ss.usermodel.charts.LegendPosition;
 import org.primefaces.model.charts.ChartData;
@@ -79,8 +80,9 @@ import in.co.greenwave.utility.ReaderManager;
 
 //@ApplicationScoped //⚠️ NEVER manage hardware connections inside a ViewScoped bean
 
-public class ZebraRFIDConnection implements RfidEventsListener {
-
+public class ZebraRFIDConnection implements RfidEventsListener  {
+  
+	
 	/*
 	 * public enum ReaderStatus { IDLE, CONNECTING, CONNECTED, FAILED }
 	 */

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
 	xmlns:h="http://java.sun.com/jsf/html"
@@ -6,146 +6,140 @@
 	xmlns:p="http://primefaces.org/ui"
 	xmlns:ui="http://java.sun.com/jsf/facelets" template="Main.xhtml">
 
-	<ui:define name="title">Camera Info</ui:define>
+	<ui:define name="title">Camera Info | VMS</ui:define>
 
 	<ui:define name="content">
-		<h:form>
-			<p:growl id="growl" showDetail="true" />
+		<h:form id="cameraForm">
+			<p:growl id="growl" showDetail="true" life="3000" />
 
-			<div>
-				<p:fieldset legend="Camera Info">
-					<p:panelGrid columns="6">
-						<h:outputText value="CamCode *" />
-						<p:inputText id="camCode"
-							value="#{cameraBean.cameraModel.camCode}" required="true"
-							requiredMessage="Camera Code is required" maxlength="20">
-							<f:validateRegex pattern="^[A-Za-z0-9_-]+$" />
-						</p:inputText>
+			<div class="cam-container">
+				<!-- Header -->
+				<div class="cam-header">
+					<div>
+						<h2 class="cam-title">📷 Camera Info</h2>
+					</div>
+					<span class="badge-count">Total:
+						#{cameraBean.cameraInfo.size()}</span>
+				</div>
 
-						<h:outputLabel for="active" value="Active *" />
+				<!-- Camera Details Form Card -->
+				<div class="cam-card">
+					<div class="cam-card-header">
+						<span class="card-icon">✏️</span> <span>Camera Details</span>
+					</div>
+					<div class="cam-card-body">
+						<div class="form-grid">
+							<div class="field">
+								<label class="field-label">Camera Code *</label>
+								<p:inputText value="#{cameraBean.cameraModel.camCode}"
+									styleClass="cam-input" required="true"
+									requiredMessage="Camera Code is required" />
+							</div>
+							<div class="field">
+								<label class="field-label">Active</label>
+								<p:toggleSwitch value="#{cameraBean.cameraModel.active}" />
+							</div>
+							<div class="field">
+								<label class="field-label">IP Address</label>
+								<p:inputText value="#{cameraBean.cameraModel.ip}"
+									styleClass="cam-input" required="true" />
+							</div>
+							<div class="field">
+								<label class="field-label">Location Code</label>
+								<p:inputText value="#{cameraBean.cameraModel.locationCode}"
+									styleClass="cam-input" required="true" />
+							</div>
+							<div class="field full-width">
+								<label class="field-label">Description</label>
+								<p:inputText value="#{cameraBean.cameraModel.description}"
+									styleClass="cam-input" />
+							</div>
+							<div class="field">
+								<label class="field-label">User ID</label>
+								<p:inputText value="#{cameraBean.cameraModel.userId}"
+									autocomplete="off" styleClass="cam-input" required="true" />
+							</div>
+							<div class="field">
+								<label class="field-label">Password</label>
+								<p:password id="cameraPassword"
+									value="#{cameraBean.cameraModel.password}"
+									autocomplete="new-password" toggleMask="true" redisplay="true"
+									styleClass="cam-input" required="#{!cameraBean.editMode}"
+									requiredMessage="Password is required" />
+							</div>
+						</div>
+						<div class="form-actions">
+							<p:commandButton
+								value="#{cameraBean.editMode ? 'Update Camera' : 'Save Camera'}"
+								icon="#{cameraBean.editMode ? 'pi pi-save' : 'pi pi-check'}"
+								action="#{cameraBean.saveOrUpdate}" process="@form"
+								update="@form growl" styleClass="btn-primary" />
+							<p:commandButton value="Cancel" icon="pi pi-times"
+								action="#{cameraBean.cancelEdit}"
+								rendered="#{cameraBean.editMode}" process="@this" update="@form"
+								styleClass="btn-secondary" />
+							<p:commandButton value="Clear" icon="pi pi-eraser"
+								action="#{cameraBean.cancelEdit}" process="@this" update="@form"
+								styleClass="btn-secondary" />
+						</div>
+					</div>
+				</div>
 
-
-						<h:panelGroup id="activePanel">
-
-							<p:toggleSwitch id="active"
-								value="#{cameraBean.cameraModel.active}">
-
-								<p:ajax update="activePanel" />
-							</p:toggleSwitch>
-
-							<h:outputText
-								value="#{cameraBean.cameraModel.active ? ' Yes' : ' No'}"
-								style="margin-left:6px; font-size:12px; font-weight:bold;
-               color:#{cameraBean.cameraModel.active ? 'green' : 'red'};" />
-
-						</h:panelGroup>
-						<h:outputLabel for="ip" value="IP Address *" />
-						<p:inputText id="ip" value="#{cameraBean.cameraModel.ip}"
-							required="true" requiredMessage="IP Address is required">
-
-							<f:validateRegex
-								pattern="^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(\.|$)){4}$" />
-						</p:inputText>
-
-
-						<h:outputLabel for="locationCode" value="Location Code *" />
-						<p:inputText id="locationCode"
-							value="#{cameraBean.cameraModel.locationCode}" required="true"
-							requiredMessage="Location Code is required" maxlength="20" />
-
-						<h:outputLabel for="description" value="Description" />
-						<p:inputText id="description"
-							value="#{cameraBean.cameraModel.description}" maxlength="100" />
-
-
-
-
-						<h:outputText value="User ID *" />
-						<p:inputText id="userid" value="#{cameraBean.cameraModel.userId}"
-							autocomplete="off" />
-
-						<h:outputText value="Password *" />
-						<p:password id="password"
-							value="#{cameraBean.cameraModel.password}" feedback="true"
-							toggleMask="true" autocomplete="new-password"
-							required="#{!cameraBean.editMode}"
-							requiredMessage="Password is required when creating a camera" />
-
-						<p:commandButton
-							value="#{cameraBean.editMode ? 'Update' : 'Save'}"
-							action="#{cameraBean.saveOrUpdate}" process="@form"
-							update="@form growl"
-							icon="#{cameraBean.editMode ? 'pi pi-save' : 'pi pi-check'}"
-							styleClass="#{cameraBean.editMode ? 'ui-button-warning' : 'ui-button-success'}" />
-
-						<p:commandButton value="Cancel Edit"
-							action="#{cameraBean.cancelEdit}"
-							rendered="#{cameraBean.editMode}" process="@this"
-							immediate="true" resetValues="true" update="@form"
-							icon="pi pi-undo" styleClass="ui-button-secondary"
-							style="margin-left:10px;" />
-						<p:commandButton value="CLEAR" icon="pi pi-pencil" />
-
-					</p:panelGrid>
-				</p:fieldset>
-				`
-
+				<!-- Camera List Table -->
+				<div class="cam-card">
+					<div class="cam-card-header">
+						<span class="card-icon">📊</span> <span>Camera List</span> <span
+							style="margin-left: auto; font-size: 0.7rem; font-weight: normal;">
+							Total: #{cameraBean.cameraInfo.size()} cameras </span>
+					</div>
+					<div class="cam-card-body no-padding">
+						<p:dataTable value="#{cameraBean.cameraInfo}" var="camera"
+							rowIndexVar="rowIndex" scrollable="true" scrollHeight="280"
+							rowStyleClass="#{cameraBean.editMode and camera.camCode eq cameraBean.cameraModel.camCode ? 'editing-row' : ''}"
+							style="width:100%; font-size:0.75rem;">
+							<p:column headerText="#" style="width:5%;">
+								#{rowIndex + 1}
+							</p:column>
+							<p:column headerText="Code" style="width:12%;">
+								#{camera.camCode}
+							</p:column>
+							<p:column headerText="Active" style="width:8%;">
+								<span
+									class="active-badge #{camera.active ? 'active-yes' : 'active-no'}">
+									#{camera.active ? 'Yes' : 'No'} </span>
+							</p:column>
+							<p:column headerText="IP" style="width:15%;">
+								#{camera.ip}
+							</p:column>
+							<p:column headerText="Location" style="width:12%;">
+								#{camera.locationCode}
+							</p:column>
+							<p:column headerText="Description" style="width:20%;">
+								#{camera.description}
+							</p:column>
+							<p:column headerText="User ID" style="width:10%;">
+								#{camera.userId}
+							</p:column>
+							<!-- Delete button (inside the table's Action column) - FIXED -->
+							<p:column headerText="Actions"
+								style="width:12%; text-align:center;">
+								<p:commandButton icon="pi pi-pencil" styleClass="btn-icon edit"
+									action="#{cameraBean.edit(camera)}" process="@this"
+									update="@form" title="Edit" immediate="true" />
+								<p:commandButton icon="pi pi-trash" styleClass="btn-icon delete"
+									process="@this"
+									actionListener="#{cameraBean.prepareDelete(camera)}"
+									update=":cameraForm:confirmDeleteCamera"
+									oncomplete="PF('confirmDeleteCamera').show()" title="Delete" />
+							</p:column>
+						</p:dataTable>
+					</div>
+				</div>
 			</div>
-			<h:panelGroup>
-				<h:outputText
-					value="No. of Cameras: #{cameraBean.cameraInfo.size()}" />
-			</h:panelGroup>
-			<p:dataTable value="#{cameraBean.cameraInfo}" var="camera"
-				rowIndexVar="rowIndex" scrollHeight="250"
-				rowStyleClass="#{cameraBean.editMode and 
-                               camera.camCode eq cameraBean.cameraModel.camCode 
-                               ? 'editing-row' : ''}">
-				<p:column headerText="#" style="width:40px; text-align:center;">
-					<h:outputText value="#{rowIndex + 1}" />
-				</p:column>
 
-				<p:column headerText="CamCode">
-					<h:outputText value="#{camera.camCode}" />
-				</p:column>
-
-				<p:column headerText="Active">
-					<h:outputText value="#{camera.active ? 'Yes' : 'No'}"
-						style="color:#{camera.active ? 'green' : 'red'}; font-weight:bold;" />
-				</p:column>
-				<p:column headerText="IP">
-					<h:outputText value="#{camera.ip}" />
-				</p:column>
-
-				<p:column headerText="Location Code">
-					<h:outputText value="#{camera.locationCode}" />
-				</p:column>
-
-				<p:column headerText="Description">
-					<h:outputText value="#{camera.description}" />
-				</p:column>
-				
-
-
-				<p:column headerText="Edit">
-					<p:commandButton icon="pi pi-pencil"
-						action="#{cameraBean.edit(camera)}" update="@form" process="@this" />
-				</p:column>
-				<p:column headerText="Actions"
-					style="text-align:center; width:150px;">
-					<!-- Delete Button -->
-					<p:commandButton icon="pi pi-trash" process="@this"
-						onclick="PF('confirmDeleteCamera').show()"
-						styleClass="ui-button-danger">
-
-						<f:setPropertyActionListener value="#{camera}"
-							target="#{cameraBean.selectedCamera}" />
-
-					</p:commandButton>
-				</p:column>
-
-			</p:dataTable>
-			<p:confirmDialog widgetVar="confirmDeleteCamera"
-				header="Confirm Delete"
+			<!-- Confirm Delete Dialog - FIXED -->
+			<p:confirmDialog id="confirmDeleteCamera"
+				widgetVar="confirmDeleteCamera" header="Confirm Delete"
 				message="Are you sure you want to delete this Camera?"
 				severity="warn" width="350">
 
@@ -158,19 +152,299 @@
 					onclick="PF('confirmDeleteCamera').hide()" />
 
 			</p:confirmDialog>
-			<style>
-/* 		this will do all the componet as a size one */
-html {
-	font-size: 10px !important;
+		</h:form>
+
+		<!-- Modern E‑commerce Styles (matching Location Master) -->
+		<style>
+.cam-container {
+	font-family: 'Inter', system-ui, -apple-system, sans-serif;
+	max-width: 1400px;
+	margin: 1rem auto;
+	padding: 0 1rem;
+	background: #F8FAFC;
 }
 
-.editing-row {
-	background-color: #ffeeba !important;
-	border-left: 5px solid #ff9800;
+.cam-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 1rem;
+	flex-wrap: wrap;
+}
+
+.cam-title {
+	font-size: 1.4rem;
+	font-weight: 700;
+	color: #0F172A;
+	margin: 0;
+}
+
+.cam-subtitle {
+	font-size: 0.7rem;
+	color: #5B6E8C;
+	margin: 0;
+}
+
+.badge-count {
+	background: #E6F7EC;
+	color: #1E7E34;
+	padding: 0.3rem 1rem;
+	border-radius: 2rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+
+.cam-card {
+	background: #FFFFFF;
+	border-radius: 1rem;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+	border: 1px solid #E9EEF3;
+	margin-bottom: 1.2rem;
+	overflow: hidden;
+}
+
+.cam-card-header {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 0.7rem 1.2rem;
+	background: #FAFCFE;
+	border-bottom: 1px solid #EDF2F7;
+	font-weight: 600;
+	font-size: 0.9rem;
+	color: #1E293B;
+}
+
+.card-icon {
+	font-size: 1.2rem;
+}
+
+.cam-card-body {
+	padding: 1.2rem;
+}
+
+.cam-card-body.no-padding {
+	padding: 0;
+}
+
+.form-grid {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 1rem;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+}
+
+.field.full-width {
+	grid-column: span 2;
+}
+
+.field-label {
+	font-size: 0.7rem;
+	font-weight: 600;
+	color: #475569;
+	text-transform: uppercase;
+	letter-spacing: 0.3px;
+}
+
+.cam-input, .ui-password {
+	padding: 0.5rem;
+	border: 1px solid #CBD5E1;
+	border-radius: 0.5rem;
+	font-size: 0.8rem;
+	font-family: inherit;
+	width: 100%;
+}
+
+.cam-input:focus, .ui-password:focus {
+	outline: none;
+	border-color: #1E88E5;
+	box-shadow: 0 0 0 2px rgba(30, 136, 229, 0.2);
+}
+
+.ui-toggleswitch {
+	margin-top: 0.2rem;
+}
+
+.form-actions {
+	display: flex;
+	gap: 0.8rem;
+	margin-top: 1.2rem;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+}
+
+.btn-primary, .btn-secondary, .btn-danger {
+	padding: 0.5rem 1rem !important;
+	font-size: 0.8rem !important;
+	font-weight: 500 !important;
+	border-radius: 0.5rem !important;
+	border: none !important;
+	cursor: pointer;
+	transition: all 0.2s !important;
+}
+
+.btn-primary { .btn-primary { background:#2563EB!important;
+	
+}
+
+color
+
+
+
+
+
+
+
+
+:
+
+
+
+
+ 
+
+
+
+
+white
+
+
+
+
+ 
+
+
+
+
+!
+important
+
+
+
+
+
+
+
+
+;
+}
+.btn-primary:hover {
+	background: #1565C0 !important;
+	transform: translateY(-1px);
+}
+
+.btn-secondary {
+	background: #F1F5F9 !important;
+	color: #1E293B !important;
+	border: 1px solid #CBD5E1 !important;
+}
+
+.btn-secondary:hover {
+	background: #E2E8F0 !important;
+}
+
+.btn-danger {
+	background: #EF4444 !important;
+	color: white !important;
+}
+
+.btn-danger:hover {
+	background: #DC2626 !important;
+}
+
+.btn-icon {
+	background: transparent !important;
+	border: none !important;
+	font-size: 1rem !important;
+	padding: 0.3rem 0.5rem !important;
+	border-radius: 0.4rem !important;
+	transition: all 0.1s !important;
+}
+
+.btn-icon.edit {
+	color: #F59E0B !important;
+}
+
+.btn-icon.edit:hover {
+	background: #FEF3C7 !important;
+	transform: scale(1.05);
+}
+
+.btn-icon.delete {
+	color: #EF4444 !important;
+}
+
+.btn-icon.delete:hover {
+	background: #FEE2E2 !important;
+	transform: scale(1.05);
+}
+
+.active-badge {
+	display: inline-block;
+	padding: 0.2rem 0.6rem;
+	border-radius: 1rem;
+	font-size: 0.65rem;
+	font-weight: 600;
+}
+
+.active-yes {
+	background: #D1FAE5;
+	color: #065F46;
+}
+
+.active-no {
+	background: #FEE2E2;
+	color: #991B1B;
+}
+
+.ui-datatable {
+	font-size: 0.75rem;
+}
+
+.ui-datatable thead th {
+	background: #F8FAFC !important;
+	color: #1E293B !important;
+	font-weight: 600 !important;
+	border-bottom: 1px solid #E2E8F0 !important;
+}
+
+.ui-datatable tbody td {
+	padding: 0.5rem 0.8rem !important;
+	border-bottom: 1px solid #F1F5F9 !important;
+}
+
+.ui-datatable tbody tr:hover td {
+	background: #F8FAFC !important;
+}
+
+.editing-row td {
+	background-color: #FFF3CD !important;
+	border-left: 3px solid #F59E0B;
+}
+
+@media ( max-width : 860px) {
+	.form-grid {
+		grid-template-columns: 1fr;
+	}
+	.field.full-width {
+		grid-column: span 1;
+	}
+	.form-actions {
+		flex-direction: column;
+	}
+	.cam-container {
+		padding: 0 0.5rem;
+	}
+}
+
+html {
+	font-size: 12px !important;
 }
 </style>
-
-		</h:form>
 	</ui:define>
-
 </ui:composition>

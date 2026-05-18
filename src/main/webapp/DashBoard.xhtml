@@ -17,7 +17,7 @@ html {
 	font-size: 12px !important;
 }
 
-.dashboard-container {
+/* /* /* /* /* /* .dashboard-container {
 	width: 95%;
 	margin: auto;
 	padding-top: 15px;
@@ -128,6 +128,7 @@ html {
 .vehicle-table {
 	font-size: 11px;
 	margin-top: 10px;
+    display: flex;
 }
 
 .vehicle-table .ui-datatable-data td {
@@ -160,7 +161,7 @@ html {
 	border-radius: 10px;
 	font-size: 10px;
 	font-weight: 600;
-}
+} */ */ */ */ */ */
 </style>
 
 		<h:form>
@@ -379,7 +380,101 @@ new Chart(ctx, {
 
 </h:outputScript>
 		</h:form>
+<style>
 
+.kpi-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    text-align: center;
+    transition: 0.2s;
+    border-left: 4px solid #3b82f6;
+}
+
+.kpi-card:hover {
+    transform: translateY(-4px);
+}
+
+/* TITLE */
+.kpi-title {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 6px;
+}
+
+/* NUMBER */
+.kpi-number {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+/* COLORS */
+.blue { color: #3b82f6; }
+.green { color: #10b981; }
+.orange { color: #f59e0b; }
+.red { color: #ef4444; }
+.purple { color: #8b5cf6; }
+.teal { color: #14b8a6; }
+
+.location-item {
+    background: white;
+    border-radius: 10px;
+    padding: 10px 12px;
+    min-width: 150px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: 0.2s;
+}
+
+.location-item:hover {
+    background: #f1f5f9;
+}
+
+.location-count {
+    background: #3b82f6;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+}
+
+.card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+}
+
+.vehicle-table {
+    font-size: 12px;
+    border-radius: 8px;
+}
+
+.vehicle-table .ui-datatable-header {
+    background: #3b82f6 !important;
+    color: white !important;
+}
+
+.vehicle-table .ui-datatable-data tr:hover {
+    background: #e0f2fe !important;
+}
+.badge-done {
+    background: #10b981;
+    padding: 3px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+}
+
+.badge-pending {
+    background: #f59e0b;
+    padding: 3px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+}
+</style>
 	</ui:define>
 
 </ui:composition>

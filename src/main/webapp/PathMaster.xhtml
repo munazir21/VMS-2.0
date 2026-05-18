@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
 	xmlns:h="http://java.sun.com/jsf/html"
@@ -16,164 +16,297 @@
 			<p:messages id="msgs" showDetail="true" closable="true"
 				styleClass="vms-messages" />
 
-			<p:panelGrid columns="2" style="margin-top:5px; gap:1cm;">
-				<p:panel header="Path Details" style="width:630px; height:340px; ">
+			<div class="top-row">
 
-					<p:panelGrid columns="2" columnClasses="ui-g-4,ui-g-8"
-						style="width:80%; font-size:15px;">
+				<!-- LEFT CARD -->
+				<div class="vms-card left-card">
+					<div class="card-title">🛣️ Path Details</div>
 
-						<p:outputLabel value="Path Code :" />
-						<p:inputText value="#{PathInfoBean.pathInfoModel.pathCode}"
-							style="width:90%; font-size:15px;">
-						</p:inputText>
+					<div class="form-row">
+						<label>Path Code</label>
+						<p:inputText value="#{PathInfoBean.pathInfoModel.pathCode}" />
+					</div>
 
-						<p:outputLabel value="Path Name :" />
-						<p:inputText value="#{PathInfoBean.pathInfoModel.pathName}"
-							style="width:90%; font-size:15px;">
-							<f:validateLength minimum="4" maximum="50" />
-						</p:inputText>
+					<div class="form-row">
+						<label>Path Name</label>
+						<p:inputText value="#{PathInfoBean.pathInfoModel.pathName}" />
+					</div>
 
+					<div class="form-row">
+						<label>Category</label>
+						<p:inputText value="#{PathInfoBean.pathInfoModel.category}" />
+					</div>
 
+					<div class="form-row">
+						<label>Plant Code</label>
+						<p:inputText value="#{PathInfoBean.pathInfoModel.plantCode}" />
+					</div>
 
-						<p:outputLabel value="Category :" />
-						<p:inputText value="#{PathInfoBean.pathInfoModel.category}"
-							style="width:90%; font-size:15px;">
-							<f:validateLength minimum="4" maximum="50" />
-						</p:inputText>
-
-						<p:outputLabel value="Plant Code :" />
-						<p:inputText value="#{PathInfoBean.pathInfoModel.plantCode}"
-							style="width:90%; font-size:12px;">
-							<f:validateLength minimum="4" maximum="50" />
-						</p:inputText>
-
-					</p:panelGrid>
-					<p:panelGrid columns="2">
-						<p:outputLabel value="Locations :" />
-						<p:selectOneMenu id="locationSelect"
-							value="#{locationBean.selectedLocationCode}" style="width:250px; "
-							filter="true" filterMatchMode="contains">
-							<f:selectItem itemLabel="- Select Location -" itemValue=""
-								noSelectionOption="false" />
+					<div class="form-row">
+						<label>Location</label>
+						<p:selectOneMenu value="#{locationBean.selectedLocationCode}"
+							filter="true">
+							<f:selectItem itemLabel="- Select -" itemValue="" />
 							<f:selectItems value="#{locationBean.locations}" var="loc"
 								itemLabel="#{loc.locationCode}" itemValue="#{loc.locationCode}" />
 						</p:selectOneMenu>
+					</div>
 
-						<p:commandButton value="Add Locations"
-							actionListener="#{locationBean.addLocations}"
-							style="width:50%; font-size:12px;"
-							update=":pathForm:selectedLocationsPanel :pathForm:msgs"
-							icon="pi pi-plus" />
-						<p:commandButton value="Save"
-							actionListener="#{PathInfoBean.savePathInfo}" update="@form"
-							icon="pi pi-check" />
-					</p:panelGrid>
+					<br />
 
-				</p:panel>
+					<p:commandButton value="➕ Add Location"
+						actionListener="#{locationBean.addLocations}" update="@form"
+						styleClass="btn-primary" />
 
+					<p:commandButton value="💾 Save Path"
+						actionListener="#{PathInfoBean.savePathInfo}" update="@form"
+						styleClass="btn-success" style="margin-left:10px;" />
+				</div>
 
+				<!-- RIGHT CARD -->
+				<div class="vms-card right-card">
+					<div class="card-title">📍 Selected Locations</div>
 
+					<p:dataTable value="#{locationBean.selectedLocations}" var="loc"
+						scrollable="true" scrollHeight="200">
 
-				<p:panel id="selectedLocationsPanel" styleClass="selectedLocation"
-					style="width: 400px; margin-left:101px;padding:0px;"
-					header="Selected Locations:">
+						<p:column headerText="Seq">
+                    #{loc.sequence}
+                </p:column>
 
+						<p:column headerText="Location">
+                    #{loc.locationCode}
+                </p:column>
 
-
-					<p:dataTable id="selectedtable"
-						value="#{locationBean.selectedLocations}" var="loc" size="small">
-
-
-						<p:column headerText="Seq" style="width:40px;font-size:12px;">
-							<h:outputText value="#{loc.sequence}" />
-						</p:column>
-
-						<p:column headerText="Location" style="width:40px;font-size:12px;">
-							<h:outputText value="#{loc.locationCode}" />
-						</p:column>
-
-						<p:column headerText="Action"
-							style="width:60px;text-align:center;width:40px;font-size:12px;">
-							<p:commandButton icon="pi pi-trash" title="Remove"
-								styleClass="ui-button-danger ui-button-sm"
+						<p:column headerText="Action">
+							<p:commandButton icon="pi pi-trash" styleClass="btn-danger"
 								actionListener="#{locationBean.removeLocation(loc)}"
-								update="selectedtable" process="@this" />
+								update="@form" />
 						</p:column>
 
 					</p:dataTable>
-				</p:panel>
-			</p:panelGrid>
+				</div>
 
+			</div>
 
+			<!-- 🔹 BOTTOM FULL WIDTH TABLE -->
+			<div class="vms-card full-width">
 
-			<p:fieldset style="margin-top:1x;">
+				<div class="card-title">📊 Path List</div>
 
-				<!-- path table info  table -->
-				<h:panelGroup >
-					<h:outputText value="No. of Path: #{PathInfoBean.pathInfo.size()}" />
-				</h:panelGroup>
 				<p:dataTable value="#{PathInfoBean.pathInfo}" var="path"
-					emptyMessage="No path data found" scrollable="true"
-					rowIndexVar="rowIndex" scrollHeight="250"
-					style="font-size:11px; margin-top:15px;">
+					rowIndexVar="rowIndex" scrollable="true" scrollHeight="300">
 
-					<p:column headerText="#" style="width:40px; text-align:center;">
-						<h:outputText value="#{rowIndex + 1}" />
-					</p:column>
+					<p:column headerText="#">
+                #{rowIndex + 1}
+            </p:column>
 
-					<p:column headerText="Path Code" sortBy="#{path.pathCode}">
-						<h:outputText value="#{path.pathCode}" />
-					</p:column>
+					<p:column headerText="Code">
+                #{path.pathCode}
+            </p:column>
 
-					<!-- Path Name -->
-					<p:column headerText="Path Name">
-						<h:outputText value="#{path.pathName}" />
+					<p:column headerText="Name">
+                #{path.pathName}
+            </p:column>
 
-					</p:column>
-
-					<!-- Category -->
 					<p:column headerText="Category">
-						<h:outputText value="#{path.category}" />
+                #{path.category}
+            </p:column>
+
+					<p:column headerText="Plant">
+                #{path.plantCode}
+            </p:column>
+
+					<p:column headerText="Locations">
+						<ui:repeat value="#{path.locationCode}" var="loc" varStatus="i">
+							<div>#{i.index + 1}. #{loc}</div>
+						</ui:repeat>
 					</p:column>
-
-					<!-- Plant Code -->
-					<p:column headerText="Plant Code">
-						<h:outputText value="#{path.plantCode}" />
-					</p:column>
-
-					<!-- Locations List -->
-					<p:column headerText="Sequence/Locations">
-
-						<h:panelGroup>
-
-							<ui:repeat value="#{path.locationCode}" var="loc" varStatus="i">
-
-								<h:panelGroup>
-									<div>#{i.index + 1}. #{loc}</div>
-								</h:panelGroup>
-
-							</ui:repeat>
-
-
-						</h:panelGroup>
-
-					</p:column>
-					<!-- <p:column headerText="Delete">
-						<p:commandButton icon="pi pi-trash" type="button"
-							onclick="PF('userCredDialog').show();"
-							styleClass="ui-button-danger">
-							<f:setPropertyActionListener value="#{loc}"
-								target="#{locationBean.selectedLocation}" />
-						</p:commandButton>
-					</p:column> -->
 
 				</p:dataTable>
 
-			</p:fieldset>
+			</div>
 			<style>
-/* 		this will do all the componet as a size one */
 html {
-	font-size: 10px !important;
+    font-size: 12px !important;
+}
+
+/* PAGE */
+body {
+    background: #F8FAFC;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* LAYOUT */
+.top-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.left-card {
+    flex: 2;
+}
+
+.right-card {
+    flex: 1;
+}
+
+.full-width {
+    width: 100%;
+}
+
+/* CARD */
+.vms-card {
+    background: #FFFFFF;
+    border-radius: 1rem;
+    border: 1px solid #E9EEF3;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    padding: 1.2rem;
+    margin-bottom: 1.2rem;
+    overflow: hidden;
+}
+
+/* CARD TITLE */
+.card-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1E293B;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* FORM */
+.form-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.form-row label {
+    width: 120px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+/* INPUT */
+.form-row input,
+.form-row .ui-inputfield,
+.form-row .ui-selectonemenu {
+    flex: 1;
+    border-radius: 0.5rem !important;
+    border: 1px solid #CBD5E1 !important;
+    font-size: 0.8rem !important;
+    padding: 0.45rem !important;
+}
+
+/* INPUT FOCUS */
+.ui-inputfield:focus,
+.ui-selectonemenu:focus {
+    border-color: #1E88E5 !important;
+    box-shadow: 0 0 0 2px rgba(30,136,229,0.2) !important;
+}
+
+/* BUTTONS */
+.btn-primary,
+.btn-success,
+.btn-danger {
+    border: none !important;
+    border-radius: 0.5rem !important;
+    padding: 0.55rem 1rem !important;
+    font-size: 0.8rem !important;
+    font-weight: 500 !important;
+    transition: all 0.2s !important;
+}
+
+/* PRIMARY */
+.btn-primary {
+    background: #1E88E5 !important;
+    color: white !important;
+}
+
+.btn-primary:hover {
+    background: #1565C0 !important;
+    transform: translateY(-1px);
+}
+
+/* SUCCESS */
+.btn-success {
+    background: #22C55E !important;
+    color: white !important;
+}
+
+.btn-success:hover {
+    background: #16A34A !important;
+    transform: translateY(-1px);
+}
+
+/* DANGER */
+.btn-danger {
+    background: #EF4444 !important;
+    color: white !important;
+}
+
+.btn-danger:hover {
+    background: #DC2626 !important;
+    transform: translateY(-1px);
+}
+
+/* TABLE */
+.ui-datatable {
+    font-size: 0.75rem;
+    border-radius: 0.7rem;
+    overflow: hidden;
+}
+
+/* TABLE HEADER */
+.ui-datatable thead th {
+    background: #F8FAFC !important;
+    color: #1E293B !important;
+    font-weight: 600 !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+    padding: 0.7rem !important;
+}
+
+/* TABLE BODY */
+.ui-datatable tbody td {
+    padding: 0.6rem 0.8rem !important;
+    border-bottom: 1px solid #F1F5F9 !important;
+}
+
+/* TABLE HOVER */
+.ui-datatable tbody tr:hover td {
+    background: #F8FAFC !important;
+}
+
+/* RESPONSIVE */
+@media (max-width: 860px) {
+
+    .top-row {
+        flex-direction: column;
+    }
+
+    .form-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .form-row label {
+        width: 100%;
+    }
+}
+.ui-datatable-scrollable-header-box {
+    margin-right: 0 !important;
+}
+
+.ui-datatable-scrollable-theadclone {
+    display: none !important;
 }
 </style>
 		</h:form>

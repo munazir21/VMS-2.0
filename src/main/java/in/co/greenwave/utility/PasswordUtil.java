@@ -22,4 +22,15 @@ public class PasswordUtil {
             throw new RuntimeException(e);
         }
     }
+    // Example 1: Call from another static method
+    public static void main(String[] args) {
+        String encoded = encodePassword("admin1234");
+        System.out.println("Encoded password: " + encoded);
+    }
+    
+    // Example 2: Call from another static method
+    public static boolean validatePassword(String plainPassword, String encodedPassword) {
+        String encodedPlain = encodePassword(plainPassword);
+        return encodedPlain.equals(encodedPassword);
+    }
 }

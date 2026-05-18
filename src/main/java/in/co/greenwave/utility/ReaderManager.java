@@ -6,8 +6,8 @@ import javax.faces.bean.ApplicationScoped;
 import javax.faces.bean.ManagedBean;
 import javax.faces.context.FacesContext;
 
-import java.util.logging.Level;
-import java.util.logging.Logger;
+/*import java.util.logging.Level;
+import java.util.logging.Logger;*/
 
 import com.mot.rfid.api3.Events.ReadEventData;
 import com.mot.rfid.api3.OperationFailureException;
@@ -18,12 +18,14 @@ import com.mot.rfid.api3.RfidStatusEvents;
 
 import in.co.greenwave.service.TagRegisterService;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 @ManagedBean(name = "readerManager")
 @ApplicationScoped
 public class ReaderManager implements RfidEventsListener {
 
-	private static final Logger LOG = Logger.getLogger(ReaderManager.class.getName());
-
+	//private static final Logger LOG = Logger.getLogger(ReaderManager.class.getName());
+	private static final Logger LOG = LoggerFactory.getLogger(ReaderManager.class);
 	private RFIDReader reader;
 	private boolean connected = false;
 
@@ -73,11 +75,11 @@ public class ReaderManager implements RfidEventsListener {
 
 				connected = true;
 				reading = false;
-				LOG.info("RFID Reader connected");
+			//	LOG.info("RFID Reader connected");
 			}
 		} catch (Exception e) {
 			connected = false;
-			LOG.log(Level.SEVERE, "Reader connection failed", e);
+			//LOG.log(Level.SEVERE, "Reader connection failed", e);
 		}
 	}
 
@@ -90,7 +92,7 @@ public class ReaderManager implements RfidEventsListener {
 			// 🔴 Already connected
 			if (reader != null && reader.isConnected()) {
 
-				LOG.warning("Reader already connected, skipping connect()");
+			//	LOG.warning("Reader already connected, skipping connect()");
 				System.out.println("Reader already connected, skipping connect()");
 
 				facesContext.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, "Already Connected",
@@ -111,12 +113,12 @@ public class ReaderManager implements RfidEventsListener {
 			facesContext.addMessage(null,
 					new FacesMessage(FacesMessage.SEVERITY_INFO, "Connected", "RFID Reader connected successfully"));
 
+			//LOG.info("RFID Reader connected successfully");
 			LOG.info("RFID Reader connected successfully");
-
 		} catch (OperationFailureException e) {
 			connected = false;
 			// disconnectReader();
-			LOG.severe("Reader rejected connection (busy / session exists)");
+			//LOG.severe("Reader rejected connection (busy / session exists)");
 			e.printStackTrace();
 
 			facesContext.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Connection Failed",
@@ -124,8 +126,9 @@ public class ReaderManager implements RfidEventsListener {
 
 		} catch (Exception e) {
 			connected = false;
+			 LOG.error("Reader connection failed", e);
 			// disconnectReader();
-			LOG.severe("Unexpected reader connection error");
+	//		LOG.severe("Unexpected reader connection error");
 			e.printStackTrace();
 
 			facesContext.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Connection Error",
@@ -178,7 +181,11 @@ public class ReaderManager implements RfidEventsListener {
 					reader.Events.removeEventsListener(this);
 
 					// Disconnect
+					LOG.info("Disconnect requested");
+
 					reader.disconnect();
+
+					LOG.info("RFID Reader disconnected successfully");
 
 					System.out.println("RFID Reader disconnected successfully");
 				}
@@ -219,10 +226,13 @@ public class ReaderManager implements RfidEventsListener {
 		lastReadTime = 0;
 		tagDetected = false;
 		try {
+			LOG.info("Starting inventory...");
 			reader.Actions.Inventory.perform();
 			System.out.println("📡 Inventory started");
 			reading = true;
 			startReadingdisable = true;
+			
+			LOG.info("📡 Inventory started");
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -234,7 +244,11 @@ public class ReaderManager implements RfidEventsListener {
 	public synchronized void stopReading() {
 		try {
 			if (reader != null && reader.isConnected()) {
+				LOG.info("Stopping inventory...");
+
 				reader.Actions.Inventory.stop();
+
+				LOG.info("🛑 Inventory stopped");
 				resetTagData();
 				reading = false;
 				startReadingdisable = false;
@@ -271,7 +285,14 @@ public class ReaderManager implements RfidEventsListener {
 	        startReadingdisable = true;
 	        tagDetected = true;
 
-	        // ⭐ CHECK REGISTRATION
+	        // 🔴 STOP READING AFTER FIRST TAG
+	        try {
+	            reader.Actions.Inventory.stop();
+	            System.out.println("🛑 Inventory stopped after first tag");
+	        } catch (Exception e) {
+	            e.printStackTrace();
+	        }
+
 	        boolean registered = tagservice.isTagRegistered(epc);
 
 	        if (!registered) {
@@ -279,9 +300,10 @@ public class ReaderManager implements RfidEventsListener {
 	            System.out.println("🚨 CARD NOT REGISTERED → " + epc);
 	        } else {
 	            cardNotRegistered = false;
+	            System.out.println("✅ REGISTERED → " + epc);
 	        }
 
-	        System.out.println("🟢 FIRST TOUCH → " + epc + " Registered = " + registered);
+	        System.out.println("🟢 FIRST TOUCH → " + epc);
 
 	        return;
 	    }

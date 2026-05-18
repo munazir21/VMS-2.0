@@ -1,0 +1,209 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets" template="Main.xhtml">
+
+	<ui:define name="title">User Management</ui:define>
+
+	<ui:define name="content">
+
+		<style>
+html {
+	font-size: 12px !important;
+}
+.page-wrapper {
+    padding: 5px;
+    background: #f4f6f9;
+}
+
+/* GRID */
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    margin-bottom: 15px;
+}
+
+/* CARD */
+.card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+}
+
+/* HEADER */
+.card-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #334155;
+}
+
+/* BUTTON */
+.btn {
+    margin-top: 10px;
+    border-radius: 6px !important;
+}
+
+/* TABLE */
+.ui-datatable thead th {
+    background: #3b82f6 !important;
+    color: white !important;
+}
+
+.ui-datatable tbody tr:hover {
+    background: #e0f2fe !important;
+}
+
+</style>
+
+		<!-- ================= CREATE USER FORM ================= -->
+		<h:form id="createForm">
+
+			<p:messages showDetail="true" closable="true" />
+
+			<div class="page-wrapper">
+
+    <!-- TOP SECTION -->
+    <div class="grid-2">
+
+        <!-- CREATE USER -->
+        <h:form id="createForm">
+            <div class="card">
+
+                <div class="card-title">👤 Create User</div>
+
+                <p:messages showDetail="true" />
+
+                <p:panelGrid columns="2" style="width:100%">
+
+                    <h:outputLabel value="User ID" />
+                    <p:inputText value="#{userBean.userId}" required="true" />
+
+                    <h:outputLabel value="Password" />
+                    <p:password value="#{userBean.password}" required="true" autocomplete="new-password" />
+
+                    <h:outputLabel value="Role" />
+                    <p:selectOneMenu value="#{userBean.role}">
+                        <f:selectItem itemLabel="USER" itemValue="USER" />
+                        <f:selectItem itemLabel="ADMIN" itemValue="ADMIN" />
+                    </p:selectOneMenu>
+
+                    <h:outputLabel value="Active" />
+                    <p:selectBooleanCheckbox value="#{userBean.active}" />
+
+                </p:panelGrid>
+
+                <p:commandButton value="Create User"
+                    action="#{userBean.createUser}"
+                    update="@form"
+                    styleClass="btn ui-button-success" />
+
+            </div>
+        </h:form>
+
+        <!-- PERMISSIONS -->
+        <h:form id="permForm">
+            <div class="card">
+
+                <div class="card-title">🔐 Assign Permissions</div>
+
+                <p:panelGrid columns="1">
+
+                    <h:outputLabel value="Select User" />
+                    <p:selectOneMenu value="#{userBean.selectedUserId}" required="true">
+
+                        <f:selectItem itemLabel="-- Select User --" itemValue="" />
+                        <f:selectItems value="#{userBean.users}" var="usr"
+                            itemLabel="#{usr.userId}" itemValue="#{usr.userId}" />
+
+                        <p:ajax listener="#{userBean.loadPermissions}"
+                            update="permBox"
+                            process="@this" />
+                    </p:selectOneMenu>
+
+                    <h:outputLabel value="Pages" />
+                    <p:selectManyCheckbox id="permBox"
+                        value="#{userBean.selectedPermissions}"
+                        columns="2">
+
+                        <f:selectItem itemLabel="Location" itemValue="LocationMaster" />
+                        <f:selectItem itemLabel="Path" itemValue="PathMaster" />
+                        <f:selectItem itemLabel="Tag" itemValue="TagRegister" />
+                        <f:selectItem itemLabel="Camera" itemValue="CameraConfig" />
+                        <f:selectItem itemLabel="CardAllocation" itemValue="CardAllocation" />
+                        <f:selectItem itemLabel="Reader" itemValue="ReaderDetails" />
+                        <f:selectItem itemLabel="Dashboard" itemValue="DashBoard" />
+
+                    </p:selectManyCheckbox>
+
+                </p:panelGrid>
+
+                <p:commandButton value="Save Permissions"
+                    action="#{userBean.savePermissions}"
+                    process="@form"
+                    update="@form"
+                    styleClass="btn ui-button-primary" />
+
+            </div>
+        </h:form>
+
+    </div>
+
+    <!-- USER TABLE -->
+    <h:form id="tableForm">
+
+        <div class="card">
+
+            <div class="card-title">📋 User List</div>
+
+            <p:dataTable value="#{userBean.users}" var="u"
+                rowIndexVar="idx" editable="true">
+
+                <p:column headerText="#">
+                    #{idx + 1}
+                </p:column>
+
+                <p:column headerText="User">
+                    #{u.userId}
+                </p:column>
+
+                <p:column headerText="Role">
+                    <p:selectOneMenu value="#{u.role}">
+                        <f:selectItem itemLabel="USER" itemValue="USER" />
+                        <f:selectItem itemLabel="ADMIN" itemValue="ADMIN" />
+                    </p:selectOneMenu>
+                </p:column>
+
+                <p:column headerText="Active">
+                    <p:selectBooleanCheckbox value="#{u.active}" />
+                </p:column>
+
+                <p:column headerText="Actions">
+
+                    <p:commandButton value="Update"
+                        action="#{userBean.updateUser(u)}"
+                        update="@form"
+                        styleClass="ui-button-success" />
+
+                    <p:commandButton value="Delete"
+                        action="#{userBean.deleteUser(u.userId)}"
+                        update="@form"
+                        styleClass="ui-button-danger" />
+
+                </p:column>
+
+            </p:dataTable>
+
+        </div>
+
+    </h:form>
+
+</div>
+		</h:form>
+
+	</ui:define>
+
+</ui:composition>

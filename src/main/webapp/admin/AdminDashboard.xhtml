@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<ui:composition template="/admin/AdminLayout.xhtml"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+    xmlns:p="http://primefaces.org/ui">
+
+    <ui:define name="title">Admin Dashboard</ui:define>
+
+    <ui:define name="content">
+
+        <p:panel header="Admin Dashboard">
+            <h2 style="margin-top:0;">Welcome Admin</h2>
+            <p>From this panel you can manage users, roles, and access permissions.</p>
+        </p:panel>
+
+        <div style="margin-top:16px; display:flex; gap:12px; flex-wrap:wrap;">
+            <p:button value="Manage Users"
+                      outcome="/admin/UserManagement.xhtml"
+                      icon="pi pi-users" />
+
+            <p:button value="Go to Main Dashboard"
+                      outcome="/DashBoard.xhtml"
+                      icon="pi pi-desktop" />
+        </div>
+
+    </ui:define>
+</ui:composition>

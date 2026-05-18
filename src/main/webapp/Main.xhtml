@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 
@@ -12,94 +12,564 @@
 	<title><ui:insert name="title">VMS</ui:insert></title>
 
 	<style>
-/* TAB MENU */
-body .ui-tabmenu .ui-tabmenu-nav {
-	background: #fff;
-	border: none;
+/* RESET || BASE */
+* {
+	margin: 0;
 	padding: 0;
-	display: flex;
-	flex-wrap: nowrap;
+	box-sizing: border-box;
+}
+
+button:hover {
+	background-color: #e0e7ff;
+	cursor: pointer;
+}
+
+button:active {
+	transform: scale(0.98);
+}
+
+button:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+body {
+	font-family: 'Inter', 'Segoe UI', sans-serif;
+	background: #F4F6F9;
 	overflow-x: hidden;
 }
 
-/* TOP BAR */
-.topbar-inner {
+/* SIDEBAR STYLES - CLASSY NEUTRAL */
+.sidebar {
+	position: fixed;
+	top: 0;
+	left: 0;
+	height: 100vh;
+	width: 280px;
+	background: #FFFFFF;
+	box-shadow: 4px 0 20px rgba(0, 0, 0, 0.02);
+	border-right: 1px solid #E9EDF2;
+	transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+            transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+	z-index: 1000;
+	overflow-y: auto;
+	overflow-x: hidden;
+}
+
+.sidebar.collapsed {
+	width: 80px;
+}
+
+/* LOGO CONTAINER */
+.logo-container {
+	padding: 28px 20px;
+	border-bottom: 1px solid #E9EDF2;
+	background: #91e2ed;
+	display: flex;
+	
+	justify-content: center;
+	align-items: center;
+	position: relative;
+	min-height: 130px;
+	text-align: center;
+}
+
+.simple-text-logo {
+	color: #1E2A3A;
+	width: 100%;
+}
+
+.simple-text-logo h2 {
+	font-size: 18px;
+	font-weight: 600;
+	margin: 0;
+	letter-spacing: 0.5px;
+	color: #2C3E50;
+}
+
+.simple-text-logo p {
+	font-size: 11px;
+	margin-top: 6px;
+	opacity: 0.7;
+	font-weight: 400;
+	color: #5A6E85;
+}
+
+/* COLLAPSE BUTTON */
+.collapse-btn {
+	position: absolute;
+	bottom: -12px;
+	right: -12px;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	background: #FFFFFF;
+	border: 1px solid #DCE3EC;
+	cursor: pointer;
 	display: flex;
 	align-items: center;
-	gap: 12px;
-	padding: 6px 12px;
-	background: #ffffff;
-	border-bottom: 1px solid #e5e7eb;
+	justify-content: center;
+	font-size: 14px;
+	color: #6C86A3;
+	z-index: 10;
+	transition: all 0.2s;
 }
 
-/* MENU AREA */
-.topbar-left {
+.collapse-btn:hover {
+	background: #F0F4F9;
+	border-color: #B9C8E0;
+	transform: scale(1.05);
+}
+
+/* USER INFO */
+.user-info {
+	padding: 20px 24px;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	border-bottom: 1px solid #E9EDF2;
+	background: #FFFFFF;
+}
+
+.sidebar.collapsed .user-info {
+	justify-content: center;
+	padding: 16px 12px;
+}
+
+.avatar {
+	width: 44px;
+	height: 44px;
+	background: #EEF2F8;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 22px;
+	color: #4A6A8A;
+}
+
+.user-name {
+	font-size: 14px;
+	font-weight: 600;
+	color: #1E2A3A;
+	margin-bottom: 4px;
+}
+
+.user-role {
+	font-size: 11px;
+	color: #6C86A3;
+	font-weight: 500;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+}
+
+.sidebar.collapsed .user-details {
+	display: none;
+}
+
+/* NAVIGATION */
+.nav-container {
 	flex: 1;
-	overflow-x: auto; /* menu scrolls if needed */
-	overflow-y: hidden;
-	white-space: nowrap;
+	padding: 20px 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
 }
 
-/* LOGOUT AREA */
-.topbar-right {
-	flex-shrink: 0;
-	align-self: flex-start; /* moves logout up */
+.section {
+	font-size: 10px;
+	font-weight: 600;
+	color: #8A9BB0;
+	margin-top: 16px;
+	margin-bottom: 8px;
+	margin-left: 12px;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+}
+
+.sidebar.collapsed .section {
+	text-align: center;
+	margin-left: 0;
+	font-size: 8px;
+}
+
+.nav-item {
+    border-radius: 12px;
+    text-decoration: none;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+    cursor: pointer;
+    padding: 12px 16px;
+    color: #4A5B73;
+    border: none;
+    background: transparent;
+    width: 100%;
+    font-family: inherit;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.25s ease;
+}
+.nav-item:hover {
+	background: #F0F4F9;
+	color: #1E2A3A;
+}
+
+.nav-item.active {
+	background: #EFF6FF;
+	color: #2563EB;
+	border-left: 3px solid #2563EB;
+}
+
+.sidebar.collapsed .nav-item {
+	justify-content: center;
+	padding: 12px;
+}
+
+.sidebar.collapsed .nav-label {
+	display: none;
+}
+
+.nav-icon {
+	font-size: 18px;
+	min-width: 24px;
 }
 
 /* LOGOUT BUTTON */
+.logout-container {
+	padding: 20px 16px;
+	border-top: 1px solid #E9EDF2;
+	margin-top: auto;
+}
+
 .logout-btn {
-	background: transparent !important;
-	border: 1px solid #d1d5db !important;
-	color: #374151 !important;
-	font-size: 13px !important;
-	padding: 6px 14px !important;
-	border-radius: 20px !important;
+	width: 100%;
+	padding: 10px;
+	background: #FEF2F2;
+	border: 1px solid #FEE2E2;
+	border-radius: 10px;
+	color: #DC2626;
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	transition: all 0.2s;
+	font-family: inherit;
 }
 
 .logout-btn:hover {
-	background: #f3f4f6 !important;
-	border-color: #9ca3af !important;
-	color: #111827 !important;
+	background: #FEE2E2;
+	border-color: #FCA5A5;
+	color: #B91C1C;
+}
+
+.sidebar.collapsed .logout-btn span:last-child {
+	display: none;
+}
+
+/* MAIN CONTENT */
+.main-content {
+	margin-left: 280px;
+	transition: margin-left 0.3s ease;
+	padding: 24px;
+	min-height: 100vh;
+	background: #F4F6F9;
+}
+
+.main-content.expanded {
+	margin-left: 80px;
+}
+
+/* MOBILE TOGGLE */
+.mobile-toggle {
+	display: none;
+	position: fixed;
+	top: 15px;
+	left: 15px;
+	z-index: 1001;
+	background: #FFFFFF;
+	color: #2C3E50;
+	border: 1px solid #DCE3EC;
+	border-radius: 10px;
+	padding: 10px 16px;
+	font-size: 20px;
+	cursor: pointer;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.overlay {
+	display: none;
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background: rgba(0, 0, 0, 0.3);
+	z-index: 999;
+}
+
+/* SCROLLBAR */
+.sidebar::-webkit-scrollbar {
+	width: 4px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+	background: #F0F2F5;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+	background: #CBD5E1;
+	border-radius: 4px;
+}
+
+/* RESPONSIVE */
+@media ( max-width : 768px) {
+	.sidebar {
+		transform: translateX(-100%);
+		width: 280px;
+	}
+	.sidebar.mobile-open {
+		transform: translateX(0);
+	}
+	.main-content {
+		margin-left: 0;
+	}
+	.mobile-toggle {
+		display: block;
+	}
+	.overlay.active {
+		display: block;
+	}
+}
+.collapse-btn {
+    position: absolute;
+    bottom: -14px;
+    right: -14px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563EB, #1D4ED8);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 16px;
+    z-index: 10;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+.collapse-btn:hover {
+    transform: scale(1.08) rotate(90deg);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+}
+
+.sidebar-rail {
+    position: absolute;
+    top: 50%;
+    right: -10px;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 90px;
+    background: linear-gradient(180deg, #2563EB, #1D4ED8);
+    border-radius: 0 12px 12px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: white;
+    font-size: 10px;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.25);
+    transition: all 0.25s ease;
+    z-index: 1000;
+}
+
+.sidebar-rail:hover {
+    width: 26px;
+    box-shadow: 0 6px 18px rgba(37,99,235,0.35);
+}
+
+.sidebar-rail span {
+    transform: rotate(90deg);
+    letter-spacing: 2px;
 }
 </style>
+
+	<script type="text/javascript">
+		//<![CDATA[
+		function toggleSidebar() {
+			var sidebar = document.getElementById('sidebar');
+			var mainContent = document.getElementById('mainContent');
+			if (sidebar && mainContent) {
+				sidebar.classList.toggle('collapsed');
+				mainContent.classList.toggle('expanded');
+			}
+		}
+
+		function toggleMobileSidebar() {
+			var sidebar = document.getElementById('sidebar');
+			var overlay = document.getElementById('overlay');
+			if (sidebar && overlay) {
+				sidebar.classList.toggle('mobile-open');
+				overlay.classList.toggle('active');
+			}
+		}
+
+		function closeMobileSidebar() {
+			var sidebar = document.getElementById('sidebar');
+			var overlay = document.getElementById('overlay');
+			if (sidebar && overlay) {
+				sidebar.classList.remove('mobile-open');
+				overlay.classList.remove('active');
+			}
+		}
+
+		function setActive(element) {
+			if (element) {
+				var items = document.getElementsByClassName('nav-item');
+				for (var i = 0; i < items.length; i++) {
+					items[i].classList.remove('active');
+				}
+				element.classList.add('active');
+			}
+		}
+		function animateButtonPress(buttonElement) {
+		    if (!buttonElement) return;
+		    buttonElement.style.transform = 'scale(0.9)';
+		    buttonElement.style.background = '#0f4caf';
+		    setTimeout(() => {
+		        buttonElement.style.transform = '';
+		        buttonElement.style.background = '';
+		    }, 200);
+		}
+		//]]>
+	</script>
 </h:head>
 
 <h:body>
 
-	<div class="topbar-inner">
+	<!-- Mobile Toggle Button -->
+	<button class="mobile-toggle" onclick="toggleMobileSidebar()">☰</button>
 
-		<p:tabMenu activeIndex="#{navBean.activeIndex}">
+	<!-- Overlay -->
+	<div id="overlay" class="overlay" onclick="closeMobileSidebar()"></div>
 
-			<p:menuitem value="Location Master" outcome="/LocationMaster"
-				icon="pi pi-map-marker" style="font-size:14px;" />
+	<!-- Sidebar -->
+	<div id="sidebar" class="sidebar">
 
-			<p:menuitem value="Path Master" outcome="/PathMaster"
-				icon="pi pi-share-alt" style="font-size:14px;" />
+		<!-- Logo Container - Simple Text Only -->
+		<div class="logo-container">
+			<div class="simple-text-logo">
+				<h2>Vehicle Management System</h2>
+				<p>VMS 360</p>
+			</div>
+	<div class="sidebar-rail" onclick="toggleSidebar()">
+    <span>❖</span>
+</div>
+		</div>
 
-			<p:menuitem value="Tag Register" outcome="/TagRegister"
-				icon="pi pi-tags" style="font-size:14px;" />
+		<!-- User Info -->
+		<div class="user-info">
+			<div class="avatar">👤</div>
+			<div class="user-details">
+				<div class="user-name">#{sessionScope.LOGGED_USER}</div>
+				<div class="user-role">#{sessionScope.ROLE}</div>
+			</div>
+		</div>
 
-			<p:menuitem value="Camera Config" outcome="/CameraConfig"
-				icon="pi pi-video" style="font-size:14px;" />
+		<!-- Navigation -->
+		<div class="nav-container">
+			<h:form id="sideNavForm">
 
-			<p:menuitem value="Card Allocation" outcome="/CardAllocation"
-				icon="pi pi-id-card" style="font-size:14px;" />
+				<div class="section">MASTER MODULE</div>
 
-			<p:menuitem value="Reader Details" outcome="/ReaderDetails"
-				icon="pi pi-server" style="font-size:14px;" />
-			<!-- <p:menuitem value="Change Password" outcome="/ChangePassword"
-				icon="pi pi-server" style="font-size:14px;" /> -->
+				<h:commandLink action="LocationMaster"
+					styleClass="nav-item #{view.viewId.contains('LocationMaster') ? 'active' : ''}">
+					<span class="nav-icon">📍</span>
+					<span class="nav-label">Location Master</span>
+				</h:commandLink>
+
+				<h:commandLink action="PathMaster"
+					styleClass="nav-item #{view.viewId.contains('PathMaster') ? 'active' : ''}">
+					<span class="nav-icon">🔄</span>
+					<span class="nav-label">Path Master</span>
+				</h:commandLink>
+
+					<h:commandLink action="CameraConfig"
+					styleClass="nav-item #{view.viewId.contains('CameraConfig') ? 'active' : ''}">
+					<span class="nav-icon">📷</span>
+					<span class="nav-label">Camera Config</span>
+				</h:commandLink>
+				
+
+				<div class="section">CONFIG MODULE</div>
+
 			
-			<p:menuitem value="Dashboard" outcome="/DashBoard"
-				icon="pi pi-desktop" style="font-size:14px;" />
+				<h:commandLink action="ReaderDetails"
+					styleClass="nav-item #{view.viewId.contains('ReaderDetails') ? 'active' : ''}">
+					<span class="nav-icon">🖥️</span>
+					<span class="nav-label">Reader Details</span>
+				</h:commandLink>
 
-		</p:tabMenu>
-		<p:commandButton id="topbar-right" value="Logout"
-			icon="pi pi-power-off" action="#{loginBean.logout}"
-			styleClass="logout-btn" title="Logout" />
+				<div class="section">OPERATIONS</div>
+
+				<h:commandLink action="CardAllocation"
+					styleClass="nav-item #{view.viewId.contains('CardAllocation') ? 'active' : ''}">
+					<span class="nav-icon">💳</span>
+					<span class="nav-label">Card Allocation</span>
+				</h:commandLink>
+				<h:commandLink action="TagRegister"
+					styleClass="nav-item #{view.viewId.contains('TagRegister') ? 'active' : ''}">
+					<span class="nav-icon">🏷️</span>
+					<span class="nav-label">Tag Register</span>
+				</h:commandLink>
+
+				<div class="section">DASHBOARD</div>
+
+				<h:commandLink action="DashBoard"
+					styleClass="nav-item #{view.viewId.contains('DashBoard') ? 'active' : ''}">
+					<span class="nav-icon">📊</span>
+					<span class="nav-label">Dashboard</span>
+				</h:commandLink>
+
+				<div class="section">ADMIN</div>
+
+				<h:commandLink action="UserManagement"
+					styleClass="nav-item #{view.viewId.contains('UserManagement') ? 'active' : ''}">
+					<span class="nav-icon">👥</span>
+					<span class="nav-label">User Management</span>
+				</h:commandLink>
+
+			</h:form>
+		</div>
+
+		<!-- Logout Button -->
+		<div class="logout-container">
+			<h:form>
+				<h:commandButton value="Logout" styleClass="logout-btn"
+					action="#{loginBean.logout}">
+				</h:commandButton>
+			</h:form>
+		</div>
+
 	</div>
-	<div style="padding: 5px;">
-		<ui:insert name="content" />
+
+	<!-- Main Content -->
+	<div id="mainContent" class="main-content">
+		<ui:insert name="content">
+			<div style="padding: 20px;">
+				<h1>Welcome to VMS</h1>
+				<p>Select an option from the sidebar to get started.</p>
+			</div>
+		</ui:insert>
 	</div>
+
 </h:body>
 </html>

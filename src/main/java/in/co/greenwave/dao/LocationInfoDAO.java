@@ -240,8 +240,8 @@ public class LocationInfoDAO {
 	            oldData = "LocationCode=" + rs.getString("locationCode").trim()
 	                    + ", Name=" + rs.getString("locationname").trim()
 	                    + ", IP=" + rs.getString("ipAddress").trim()
-	                    + ", Reader=" + rs.getString("readerNo").trim()
-	                    + ", Antena=" + rs.getInt("antenaNo")
+	                    + ", Reader=" + rs.getString("readerNo")
+	                    + ", Antena=" + rs.getString("antenaNo")
 	                    + ", Type=" + rs.getString("locationType").trim();
 	        }
 

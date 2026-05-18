@@ -1,4 +1,5 @@
 eclipse.preferences.version=1
+encoding//src/main/webapp/CameraConfig.xhtml=UTF-8
 encoding//src/main/webapp/CardAllocation.xhtml=UTF-8
 encoding//src/main/webapp/DashBoard.xhtml=UTF-8
 encoding//src/main/webapp/LocationMaster.xhtml=UTF-8
@@ -6,5 +7,6 @@ encoding//src/main/webapp/Main.xhtml=UTF-8
 encoding//src/main/webapp/PathMaster.xhtml=UTF-8
 encoding//src/main/webapp/ReaderDetails.xhtml=UTF-8
 encoding//src/main/webapp/TagRegister.xhtml=UTF-8
+encoding//src/main/webapp/UserManagement.xhtml=UTF-8
 encoding//src/main/webapp/resources/css/Style.css=UTF-8
 encoding/<project>=UTF-8

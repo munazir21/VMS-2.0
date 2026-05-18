@@ -1,136 +1,175 @@
-<?xml version="1.0" encoding="ISO-8859-1" ?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
-  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
 
 <html xmlns="http://www.w3.org/1999/xhtml"
-     
       xmlns:h="http://java.sun.com/jsf/html"
       xmlns:p="http://primefaces.org/ui">
 
 <h:head>
     <title>VMS | Login</title>
 
-    <style>
-   body {
-    background-color: #f3f6fb;   /* light blue-grey */
-    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+<style>
+
+/* BACKGROUND */
+body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    font-family: "Segoe UI", sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
-        .login-container {
-            width: 360px;
-            margin: 110px auto;
-        }
-        .login-card {
-            background: #ffffff;
-            padding: 32px 30px;
-            border-radius: 8px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-            border: 1px solid #e5e9f0;
-        }
 
-        .login-icon {
-            text-align: center;
-            margin-bottom: 10px;
-        }
+/* MAIN CARD */
+.login-wrapper {
+    display: flex;
+    width: 850px;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+}
 
-        .login-icon i {
-            font-size: 38px;
-            color: #2f5bea;
-        }
+/* LEFT PANEL (BRANDING) */
+.left-panel {
+    flex: 1;
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    color: white;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
 
-        .login-header {
-            text-align: center;
-            font-size: 22px;
-            font-weight: 600;
-            color: #1f2937;
-            margin-bottom: 4px;
-            letter-spacing: 0.5px;
-        }
+.left-panel h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
 
-        .login-sub {
-            text-align: center;
-            font-size: 13px;
-            color: #6b7280;
-            margin-bottom: 26px;
-        }
+.left-panel p {
+    font-size: 14px;
+    opacity: 0.9;
+}
 
-        .field-label {
-            font-size: 12px;
-            font-weight: 600;
-            color: #374151;
-            margin-bottom: 6px;
-            display: block;
-        }
+/* RIGHT PANEL (FORM) */
+.right-panel {
+    flex: 1;
+    background: #ffffff;
+    padding: 40px 30px;
+}
 
-        .ui-inputfield {
-            border-radius: 6px;
-        }
+/* HEADER */
+.login-title {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
 
-        .login-btn {
-            width: 100%;
-            margin-top: 6px;
-            background: #2f5bea !important;
-            border: none !important;
-            font-weight: 500;
-        }
+.login-sub {
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 20px;
+}
 
-        .login-btn:hover {
-            background: #2448c6 !important;
-        }
+/* INPUT */
+.ui-inputfield {
+    border-radius: 8px !important;
+    padding: 10px !important;
+    border: 1px solid #d1d5db !important;
+    transition: 0.3s;
+}
 
-        .login-footer {
-            text-align: center;
-            font-size: 12px;
-            color: #9ca3af;
-            margin-top: 16px;
-        }
-    </style>
+.ui-inputfield:focus {
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 2px rgba(37,99,235,0.2);
+}
+
+/* BUTTON */
+.login-btn {
+    width: 100%;
+    margin-top: 15px;
+    background: linear-gradient(135deg, #2563eb, #1e40af) !important;
+    border: none !important;
+    padding: 10px;
+    border-radius: 8px !important;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.login-btn:hover {
+    transform: scale(1.05);
+}
+
+/* MESSAGE */
+.ui-messages {
+    margin-bottom: 10px;
+}
+
+/* FOOTER */
+.footer {
+    text-align: center;
+    font-size: 11px;
+    color: #9ca3af;
+    margin-top: 15px;
+}
+
+html {
+    font-size: 13px;
+}
+
+</style>
 </h:head>
 
 <h:body>
 
-<div class="login-container">
-<h:form>
+<h:form autocomplete="off">
 
-    <div class="login-card">
+<div class="login-wrapper">
 
-        <div class="login-icon">
-            <i class="pi pi-truck"></i>
-        </div>
+    <!-- LEFT SIDE -->
+    <div class="left-panel">
+        <h1>VMS</h1>
+        <p>Vehicle Management System</p>
+        <p>Manage vehicles, users || tracking efficiently.</p>
+    </div>
 
-        <div class="login-header">VMS</div>
-        <div class="login-sub">Vehicle Management System</div>
+    <!-- RIGHT SIDE -->
+    <div class="right-panel">
 
-        <p:messages showDetail="false" />
+        <div class="login-title">Login</div>
+        <div class="login-sub">Enter your credentials</div>
 
-        <span class="field-label">USER ID</span>
+        <p:messages showDetail="true" closable="true" />
+
         <p:inputText value="#{loginBean.userId}"
+                     placeholder="User ID"
                      required="true"
-                     placeholder="Enter your user ID"
                      style="width:100%" />
 
         <br/><br/>
 
-        <span class="field-label">PASSWORD</span>
         <p:password value="#{loginBean.password}"
+                    placeholder="Password"
                     required="true"
                     feedback="false"
-                    placeholder="Enter your password"
                     style="width:100%" />
 
         <p:commandButton value="Login"
                          icon="pi pi-lock"
-                         action="#{loginBean.login}"
+                         action="#{loginBean.login()}"
+                         process="@form"
                          update="@form"
                          styleClass="login-btn" />
 
+        <div class="footer">
+            Â© 2026 Greenwave Solutions Pvt Ltd
+        </div>
+
     </div>
 
-    <div class="login-footer">
-        © 2026 Greenwave Technologies
-    </div>
+</div>
 
 </h:form>
-</div>
 
 </h:body>
 </html>

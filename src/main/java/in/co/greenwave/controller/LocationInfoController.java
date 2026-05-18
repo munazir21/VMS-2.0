@@ -162,11 +162,53 @@ public class LocationInfoController implements Serializable {
 		}
 	}
 
-	public void deleteLocation(LocationInfoModel loc) {
-		service.deleteLocation(loc);
-		locations = service.findAllLocation();
-	}
+	// ==========================================================
+	// STEP 2 : ACTUAL DELETE
+	// ==========================================================
+	// This method runs ONLY when user clicks YES
+	// inside confirm dialog.
+	//
+	// Purpose:
+	// 1. Check selected row is not null
+	// 2. Delete row from database
+	// 3. Reload updated table data
+	// 4. Clear selectedLocation
+	//
+	// Flow:
+	// Trash Click
+//	      ↓
+	// prepareDelete()
+//	      ↓
+	// Confirm Dialog Opens
+//	      ↓
+	// YES Click
+//	      ↓
+	// deleteLocation()
+	// ==========================================================
 
+	public void deleteLocation(LocationInfoModel loc) {
+
+	    // Safety check
+	    // Prevent NullPointerException
+	    if (loc == null) {
+
+	        System.out.println("Delete failed: selectedLocation is null");
+
+	        return;
+	    }
+
+	    // Call service layer to delete from database
+	    service.deleteLocation(loc);
+
+	    // Reload latest data from database
+	    // so UI table refreshes
+	    locations = service.findAllLocation();
+
+	    // Clear temporary selected object
+	    selectedLocation = null;
+
+	    System.out.println("Location deleted successfully");
+	}
 	public void clear() {
 		this.location = new LocationInfoModel();
 	}
@@ -284,5 +326,33 @@ public class LocationInfoController implements Serializable {
 			FacesContext.getCurrentInstance().validationFailed();
 		}
 	}
+	// ==========================================================
+	// STEP 1 : PREPARE DELETE
+	// ==========================================================
+	// This method DOES NOT delete anything from database.
+	//
+	// When user clicks trash icon:
+//	      🗑️
+	// this method runs first.
+	//
+	// Purpose:
+	// 1. Store clicked row into selectedLocation
+	// 2. Open confirm dialog
+	//
+	// Example:
+	// User clicks delete on location WB_1
+	// Then selectedLocation = WB_1
+	//
+	// After this dialog shows:
+	// "Are you sure to delete WB_1 ?"
+	// ==========================================================
 
+	public void prepareDelete(LocationInfoModel loc) {
+
+	    // Store selected row temporarily
+	    this.selectedLocation = loc;
+
+	    // Console log for debugging
+	    System.out.println("Ready to delete: " + loc.getLocationCode());
+	}
 }

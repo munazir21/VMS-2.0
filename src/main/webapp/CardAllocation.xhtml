@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="ISO-8859-1" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
         "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 
@@ -8,169 +8,221 @@
 	xmlns:p="http://primefaces.org/ui"
 	xmlns:ui="http://java.sun.com/jsf/facelets" template="Main.xhtml">
 
-
-
-
-
-	<ui:define name="title">Card Allocation</ui:define>
+	<ui:define name="title">Card Allocation | VMS</ui:define>
 
 	<ui:define name="content">
-		<!-- 				<h:outputStylesheet library="css" name="Style.css" /> -->
-		<style>
-body .ui-panelgrid .ui-panelgrid-cell {
-	border: none;
-}
-
-.ui-selectonemenu .ui-selectonemenu-label {
-	font-size: 0.8rem;
-	margin-top: -0.3rem;
-}
-
-body .ui-selectonemenu-panel .ui-selectonemenu-items .ui-selectonemenu-item
-	{
-	font-size: 0.8rem;
-}
-
-body .ui-panelgrid .ui-panelgrid-cell {
-	padding: 0px;
-}
-
-body .ui-button.ui-button-text-icon-left .ui-button-text {
-	margin-top: -0.2rem;
-	font-size: 0.8rem;
-}
-
-body .ui-button.ui-button-text-only .ui-button-text {
-	margin-top: -0.2rem;
-	font-size: 0.8rem;
-}
-
-body .ui-tabmenu {
-	overflow: hidden;
-}
-
-body .ui-tabmenu .ui-tabmenu-nav {
-	overflow-x: hidden;
-}
-
-.materialData td {
-	padding: 2px 6px !important;
-	line-height: 1.2;
-}
-
-body .ui-datatable thead th {
-	padding: 1px;
-}
-
-body .ui-panel .ui-panel-titlebar {
-	border: 1px solid #dee2e6;
-	background: #f8f9fa;
-	color: #495057;
-	padding: 1px;
-	font-weight: 700;
-	border-bottom-right-radius: 0;
-	border-bottom-left-radius: 0;
-	border-top-left-radius: 4px;
-	border-top-right-radius: 4px;
-}
-
-<!--
-for button -->body .ui-button {
-	background: #2196f3;
-	color: black;
-	border: 1px solid #2196f3;
-	margin: 0;
-	outline: 0 none;
-	border-radius: 4px;
-	transition: background-color .2s, color .2s, border-color .2s,
-		box-shadow .2s, opacity .2s;
-}
-
-.selectPaths.ui-selectonemenu .ui-selectonemenu-label {
-	background: #0d89ec;
-	padding-right: 2.357rem;
-	color: white;
-}
-
-.selectPaths.ui-selectonemenu {
-	vertical-align: middle;
-	border: 1px solid #ced4da;
-	position: relative;
-	padding: 0;
-	transition: background-color .2s, color .2s, border-color .2s,
-		box-shadow .2s, opacity .2s;
-	border-radius: 4px;
-	background: #2196f3;
-}
-
-html {
-	font-size: 12px !important;
-}
-</style>
-		<!-- ===== FIXED SIZE CONTAINER (NO SCROLL) ===== -->
-
 		<h:form id="mainForm">
 			<p:poll interval="1" update="tagPanel registerDialog fetchBtn"
 				oncomplete="if(#{readerManager.cardNotRegistered == true}) PF('registerDialog').show();" />
 
-			<div
-				style="width: 1470px; height: 550px; margin: 0 auto; padding: 8px; box-sizing: border-box; font-family: Arial, sans-serif; font-size: 12px; background: #fafafa; border: 1px solid #ccc;">
-
-				<!-- ===== TITLE ===== -->
-				<h2 style="margin: 0 0 6px 0; font-size: 16px;">Card Allocation</h2>
-				<p:growl id="msgs" showDetail="true" />
-
-				<!-- ===== TOOLBAR ===== -->
-				<div class="rfid-card">
-					<div class="card-title">Reader Control</div>
-					<p:commandButton value="Connect" icon="pi pi-plug"
-						styleClass="btn btn-primary"
-						actionListener="#{tagBean.connectReader}"
-						disabled="#{not readerManager.connectEnabled}"
-						update="@form readerStatusPanel"
-						style="
-            height:35px;
-            font-size:0.8rem;
-            background:#1E88E5;
-            color:#FFFFFF;
-            border:none;" />
-
-					<p:commandButton value="Disconnect" icon="pi pi-power-off"
-						styleClass="btn btn-danger"
-						style="
-            height:35px;
-            font-size:0.8rem;
-            background:#E3F2FD;
-            color:#1E88E5;
-            border:1px solid #90CAF9"
-						actionListener="#{tagBean.disconnectReader}"
-						disabled="#{not readerManager.disconnectEnabled}" update="@form" />
+			<!-- Compact one‑screen container -->
+			<div class="ca-compact">
+				<!-- Header row with title and live badge -->
+				<div class="compact-header">
+					<div>
+						<h2 class="compact-title">💳 Card Allocation</h2>
+						<p class="compact-subtitle">RFID vehicle &amp; material
+							tracking</p>
+					</div>
+					<span class="badge-live">● LIVE MODE</span>
 				</div>
 
-
-				<div
-					style="display: flex; gap: 20px; align-items: flex-start; margin-bottom: 10px;">
-
-					<!-- RFID OPERATIONS -->
-					<div class="rfid-card"
-						style="padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
-
-						<div class="card-title">RFID Operations</div>
-
-						<p:commandButton value="Start Reading" icon="pi pi-play"
-							style="height:35px;font-size:0.8rem;background:#26A69A;color:#FFFFFF;border:none"
-							actionListener="#{tagBean.startReading}"
-							disabled="#{not readerManager.startEnabled}" update="@form" />
-
-						<p:commandButton value="Stop Reading" icon="pi pi-stop"
-							style="height:35px;font-size:0.8rem;background:#EF5350;color:#FFFFFF;border:none;margin-left:8px;"
-							actionListener="#{tagBean.stopReading}"
-							disabled="#{not readerManager.stopEnabled}" update="@form" />
-
+				<!-- 3‑column top row: Reader Control / RFID Ops / RFID Tag -->
+				<div class="grid-3col">
+					<!-- Reader Control -->
+					<div class="compact-card">
+						<div class="compact-card-header">
+							<span class="card-icon">🔌</span> <span>Reader Control</span>
+						</div>
+						<div class="compact-card-body btn-group-horizontal">
+							<p:commandButton value="Connect" icon="pi pi-plug"
+								styleClass="btn-sm btn-primary"
+								actionListener="#{tagBean.connectReader}"
+								disabled="#{not readerManager.connectEnabled}" update="@form" />
+							<p:commandButton value="Disconnect" icon="pi pi-power-off"
+								styleClass="btn-sm btn-outline"
+								actionListener="#{tagBean.disconnectReader}"
+								disabled="#{not readerManager.disconnectEnabled}" update="@form" />
+						</div>
 					</div>
 
+					<!-- RFID Operations -->
+					<div class="compact-card">
+						<div class="compact-card-header">
+							<span class="card-icon">⚙️</span> <span>RFID Operations</span>
+						</div>
+						<div class="compact-card-body btn-group-horizontal">
+							<p:commandButton value="Start" icon="pi pi-play"
+								styleClass="btn-sm btn-success"
+								actionListener="#{tagBean.startReading}"
+								disabled="#{not readerManager.startEnabled}" update="@form" />
+							<p:commandButton value="Stop" icon="pi pi-stop"
+								styleClass="btn-sm btn-warning"
+								actionListener="#{tagBean.stopReading}"
+								disabled="#{not readerManager.stopEnabled}" update="@form" />
+						</div>
+					</div>
 
-					<!-- TAG DISPLAY -->
+					<!-- RFID Tag Panel (id="tagPanel" required) -->
+					<div class="compact-card" id="tagPanel">
+						<div class="compact-card-header">
+							<span class="card-icon">🏷️</span> <span>RFID Tag</span>
+						</div>
+						<div class="compact-card-body">
+							<div class="status-line">
+								<span class="status-label">Tag ID:</span> <span
+									class="status-value tag-value">#{readerManager.lastTag}</span>
+							</div>
+							<div class="status-line">
+								<span class="status-label">Reader:</span> <span
+									class="status-value" id="readerStatusPanel"> <h:outputText
+										value="#{ZebraRFID.readerStatusMessage}" />
+								</span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Input row: Gate Slip, Type, Plant, Fetch -->
+				<div class="compact-card">
+					<div class="compact-card-header">
+						<span class="card-icon">📋</span> <span>Vehicle &amp;
+							Material Details</span>
+					</div>
+					<div class="compact-card-body">
+						<div class="grid-4col">
+							<div class="field">
+								<label class="field-label-sm">Gate Slip No.</label>
+								<p:inputText value="#{ZebraRFID.vehicleData.gateSlipNo}"
+									styleClass="input-sm"
+									disabled="#{not readerManager.startReadingdisable}">
+									<p:ajax event="keyup" listener="#{ZebraRFID.eventChange()}"
+										delay="500" process="@this" />
+								</p:inputText>
+							</div>
+							<div class="field">
+								<label class="field-label-sm">Vehicle Type</label>
+								<p:selectOneMenu value="#{ZebraRFID.vehicleData.vehicleType}"
+									styleClass="select-sm"
+									disabled="#{not readerManager.startReadingdisable}">
+									<f:selectItem itemLabel="Select" itemValue="" />
+									<f:selectItem itemLabel="LOADING" itemValue="LOADING" />
+									<f:selectItem itemLabel="UNLOADING" itemValue="UNLOADING" />
+									<f:selectItem itemLabel="TRANSFER" itemValue="TRANSFER" />
+									<p:ajax event="change" listener="#{ZebraRFID.eventChange()}"
+										delay="500" process="@this" />
+								</p:selectOneMenu>
+							</div>
+							<div class="field">
+								<label class="field-label-sm">Plant Code</label>
+								<p:selectOneMenu value="#{ZebraRFID.vehicleData.plantCode}"
+									styleClass="select-sm"
+									disabled="#{not readerManager.startReadingdisable}">
+									<f:selectItem itemLabel="Select" itemValue="" />
+									<f:selectItems value="#{ZebraRFID.plantList}" var="p"
+										itemLabel="#{p.plantCode}" itemValue="#{p.plantCode}" />
+									<p:ajax event="change" listener="#{ZebraRFID.eventChange()}"
+										delay="500" process="@this" />
+								</p:selectOneMenu>
+							</div>
+							<div class="field flex-end">
+								<p:commandButton value="Fetch" icon="pi pi-search"
+									styleClass="btn-sm btn-fetch"
+									actionListener="#{ZebraRFID.fetchDetailss}" update="@form"
+									process="@this" partialSubmit="true" id="fetchBtn"
+									disabled="#{not readerManager.tagDetected or readerManager.cardNotRegistered}" />
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Vehicle Details (one line summary) -->
+				<div class="compact-card">
+					<div class="compact-card-header">
+						<span class="card-icon">🚛</span> <span>Vehicle Details</span>
+					</div>
+					<div class="compact-card-body">
+						<div class="grid-4col">
+							<div class="detail-item-sm">
+								<span class="detail-label-sm">Material:</span> <span
+									class="detail-value-sm">#{ZebraRFID.apiResponse.MATERIAL}</span>
+							</div>
+							<div class="detail-item-sm">
+								<span class="detail-label-sm">Mat Code:</span> <span
+									class="detail-value-sm">#{ZebraRFID.apiResponse.MATNR}</span>
+							</div>
+							<div class="detail-item-sm">
+								<span class="detail-label-sm">Vehicle No:</span> <span
+									class="detail-value-sm">#{ZebraRFID.apiResponse.VEHICLE}</span>
+							</div>
+							<div class="detail-item-sm">
+								<span class="detail-label-sm">Driver:</span>
+								<p:inputText value="#{ZebraRFID.apiResponse.DRIVERNAME}"
+									disabled="#{not ZebraRFID.apiResponseFetched or not ZebraRFID.enableDriverInput}"
+									placeholder="Enter Driver" styleClass="input-sm" />
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Three‑column row: Material Table | Card Allocation | Vehicle Path Status -->
+				<div class="grid-3col">
+					<!-- Material Table -->
+					<div class="compact-card">
+						<div class="compact-card-header">
+							<span class="card-icon">📦</span> <span>Material Details</span>
+						</div>
+						<div class="compact-card-body no-padding">
+							<p:dataTable value="#{ZebraRFID.apiResponse.TJ_DELIVERY}"
+								var="item" style="width:100%; font-size:0.7rem;"
+								rowStyleClass="material-row" emptyMessage="No materials">
+								<p:column headerText="Mat Code">
+									<h:outputText value="#{item.MATNR}" />
+								</p:column>
+								<p:column headerText="Material">
+									<h:outputText value="#{item.MAKTX}" />
+								</p:column>
+								<p:column headerText="Qty">
+									<h:outputText value="#{item.LFIMG}" />
+								</p:column>
+								<p:column headerText="Unit">
+									<h:outputText value="#{item.MEINS}" />
+								</p:column>
+							</p:dataTable>
+						</div>
+					</div>
+
+					<!-- Card Allocation Panel -->
+					<div class="compact-card">
+						<div class="compact-card-header">
+							<span class="card-icon">📍</span> <span>Card Allocation</span>
+						</div>
+						<div class="compact-card-body">
+							<div class="field">
+								<label class="field-label-sm">Select Location</label>
+								<p:selectOneMenu class="select-sm full-width"
+									style="width:100%;" filter="true" filterMatchMode="contains"
+									value="#{ZebraRFID.selectedPath}">
+									<f:selectItem itemLabel="-- Select --" itemValue=""
+										noSelectionOption="true" />
+									<f:selectItems value="#{ZebraRFID.allPathInfo}" var="path"
+										itemLabel="#{path.pathName}" itemValue="#{path.pathCode}" />
+								</p:selectOneMenu>
+							</div>
+							<div class="action-buttons-compact">
+								<p:commandButton value="Allocate" icon="pi pi-check-circle"
+									styleClass="btn-sm btn-allocate"
+									actionListener="#{ZebraRFID.allocate}" update="@form msgs" />
+								<p:commandButton value="Deallocate" icon="pi pi-undo"
+									styleClass="btn-sm btn-deallocate"
+									actionListener="#{ZebraRFID.deallocateCard}"
+									update="@form msgs" />
+								<p:commandButton value="Reject" icon="pi pi-times-circle"
+									styleClass="btn-sm btn-reject"
+									actionListener="#{ZebraRFID.rejectCard}" update="@form msgs" />
+							</div>
+						</div>
+					</div>
 					<p:panel id="tagPanel" header="RFID Tag"
 						style="width:300px;background:#f5f8ff;border:1px solid #d6e0f0;padding:2px; border-radius: 6px;">
 
@@ -185,323 +237,327 @@ html {
 						</h:panelGrid>
 
 					</p:panel>
-
+					<!-- Vehicle Path Status (now side by side with Allocation) -->
+					<div class="compact-card">
+						<div class="compact-card-header">
+							<span class="card-icon">📊</span> <span>Vehicle Path
+								Status</span>
+						</div>
+						<div class="compact-card-body no-padding">
+							<p:dataTable value="#{ZebraRFID.cardStatusList}" var="loc"
+								style="width:100%; font-size:0.7rem;"
+								emptyMessage="No path status">
+								<p:column headerText="Location" style="width:70%">
+									<h:outputText value="#{loc.locationCode}" />
+								</p:column>
+								<p:column headerText="Status"
+									style="width:30%; text-align:center;">
+									<span
+										class="status-badge-sm #{loc.status eq 'DONE' ? 'status-done' : 'status-pending'}">
+										#{loc.status} </span>
+								</p:column>
+							</p:dataTable>
+						</div>
+					</div>
 				</div>
-
-
-				<!-- ===== STATUS ===== -->
-				<h:panelGroup id="readerStatusPanel"
-					style="margin-bottom:6px; font-weight:600; color:#0d6efd;">
-
-					<h:outputText value="#{ZebraRFID.readerStatusMessage}" />
-				</h:panelGroup>
-
-				<!-- 	<p:panel id="tagPanel" header="RFID Tag Status"
-					style="margin-bottom:10px">
-
-					<p:panelGrid columns="2" style="width:100%">
-
-						<h:outputText value="Tag ID :" style="font-weight:bold" />
-
-						<h:outputText value="#{readerManager.lastTag}"
-							style="color:#2E7D32;font-size:16px;font-weight:bold" />
-
-					</p:panelGrid>
-
-				</p:panel> -->
-				<!-- ===== INPUT SECTION ===== -->
-
-				<p:panel styleClass="excel-panel">
-
-					<p:panelGrid layout="tabular" columns="0"
-						style="width:100%;font-size:15px;">
-						<p:row>
-							<p:column style="width:15rem;">
-								<h:outputText value="Gate Slip " styleClass="excel-label" />
-								<p:inputText value="#{ZebraRFID.vehicleData.gateSlipNo}"
-									styleClass="excel-input"
-									style="margin-left:2rem;width:14rem;height:1.9rem;font-size:0.8rem;"
-									disabled="#{not readerManager.startReadingdisable}">
-									<p:ajax event="keyup" listener="#{ZebraRFID.eventChange()}"
-										delay="500" process="@this"></p:ajax>
-								</p:inputText>
-							</p:column>
-							<p:column style="width:15rem;">
-								<h:outputText value="Type " styleClass="excel-label" />
-								<p:selectOneMenu value="#{ZebraRFID.vehicleData.vehicleType}"
-									styleClass="excel-input"
-									style="margin-left:1rem;width:12rem;height:1.9rem;font-size:0.8rem;"
-									disabled="#{not readerManager.startReadingdisable}">
-									<f:selectItem itemLabel="Select One" itemValue="" />
-									<f:selectItem itemLabel="LOADING" itemValue="LOADING" />
-									<f:selectItem itemLabel="UNLOADING" itemValue="UNLOADING" />
-									<f:selectItem itemLabel="TRANSFER" itemValue="TRANSFER" />
-									<p:ajax event="change" listener="#{ZebraRFID.eventChange()}"
-										delay="500" process="@this"></p:ajax>
-								</p:selectOneMenu>
-							</p:column>
-							<p:column style="width:15rem;">
-								<h:outputText value="Plant  Code" styleClass="excel-label" />
-								<p:selectOneMenu value="#{ZebraRFID.vehicleData.plantCode}"
-									styleClass="excel-input"
-									style="margin-left:1rem;width:12rem;height:1.9rem;font-size:0.8rem;"
-									disabled="#{not readerManager.startReadingdisable}">
-									<f:selectItem itemLabel="Select One" itemValue="" />
-									<f:selectItems value="#{ZebraRFID.plantList}" var="p"
-										itemLabel="#{p.plantCode}" itemValue="#{p.plantCode}" />
-									<p:ajax event="change" listener="#{ZebraRFID.eventChange()}"
-										delay="500" process="@this"></p:ajax>
-								</p:selectOneMenu>
-							</p:column>
-							<p:column style="width:15rem;">
-								<p:commandButton value="Fetch" styleClass="excel-button"
-									actionListener="#{ZebraRFID.fetchDetailss}"
-									style="font-size:1.0rem;" update="@form" process="@this"
-									partialSubmit="true" id="fetchBtn"
-									 disabled="#{not readerManager.tagDetected or readerManager.cardNotRegistered}"  />
-							</p:column>
-						</p:row>
-					</p:panelGrid>
-				</p:panel>
-
-
-				<!-- ===== SUMMARY ===== -->
-				<p:panel var="material" header="vehicel Details"
-					style="
-             padding:10px;
-             margin-bottom:8px;
-             font-size:12px;
-             background:#f9fbff;
-             border:1px solid #d6e0f0;
-         ">
-
-					<p:row>
-
-						<p:column style="width:15rem;">
-							<h:outputText value="Material" styleClass="vehicleInput"
-								style="margin-left:1rem;width:8rem;height:3.5rem;font-size:1.2rem;" />
-							<h:outputText value="#{material.MATNR}"
-								style="font-weight:bold;color:#6f42c1; margin-left:1rem;width:14rem;height:1.5rem;font-size:1.2rem;" />
-
-						</p:column>
-						<p:column style="width:15rem;">
-							<h:outputText value="Material Code" styleClass="vehicleInput"
-								style="margin-left:1rem;width:8rem;height:1.5rem;font-size:1.2rem;" />
-							<h:outputText value="#{ZebraRFID.apiResponse.MATERIAL}"
-								style="font-weight:bold;color:#6f42c1; margin-left:1rem;width:8rem;height:1.5rem;font-size:1.2rem;" />
-						</p:column>
-						<p:column style="width:19rem;">
-							<h:outputText value="Vehicle No" styleClass="vehicleInput"
-								style="margin-left:1rem;width:8rem;height:1.5rem;font-size:1.2rem;" />
-							<h:outputText value="#{ZebraRFID.apiResponse.VEHICLE}"
-								style="font-weight:bold;color:#f1c40f;  margin-left:1rem;width:8rem;height:1.5rem;font-size:1.2rem;" />
-						</p:column>
-
-						<p:column style="width:15rem;">
-
-							<h:outputText value="Driver Name" styleClass="vehicleInput"
-								style="margin-left:1rem;font-size:1.2rem;" />
-
-							<p:inputText value="#{ZebraRFID.apiResponse.DRIVERNAME}"
-								disabled="#{not ZebraRFID.apiResponseFetched 
-                    or not ZebraRFID.enableDriverInput}"
-								placeholder="Enter Driver Name"
-								style="margin-left:1rem;
-               width:8rem;
-               height:1.5rem;
-               font-size:0.8rem;" />
-
-						</p:column>
-
-					</p:row>
-				</p:panel>
-				<!-- <p:panel id="tagPanel" header="RFID Tag Status">
-
-					<p:panelGrid columns="2">
-
-						<h:outputText value="Tag ID :" style="font-weight:bold" />
-
-						<h:outputText value="#{readerManager.lastTag}"
-							style="color:#2E7D32;font-size:16px;font-weight:bold" />
-
-					</p:panelGrid>
-
-					Card Not Registered Message
-						<h:panelGroup rendered="#{readerManager.cardNotRegistered}">
-
-						<h:outputText
-							value="⚠ Card Not Registered - Please register the card"
-							style="color:red;font-weight:bold;font-size:14px" />
-
-					</h:panelGroup>
-
-				</p:panel> -->
-				<p:dialog id="registerDialog" widgetVar="registerDialog"
-					header="Card Not Registered" modal="true"
-					visible="#{readerManager.cardNotRegistered}" closable="true"
-					width="350">
-
-					<h:panelGroup style="text-align:center">
-
-						<h:outputText value=" This RFID card is not registered."
-							style="font-size:16px;font-weight:bold;color:#e53935" />
-
-						<br />
-						<br />
-
-						<h:outputText value="Please register this card before allocation." />
-
-						<br />
-						<br />
-
-						<p:commandButton value="OK" icon="pi pi-check"
-							actionListener="#{readerManager.resetCardMessage}" update="@form"
-							onclick="PF('registerDialog').hide();" />
-
-					</h:panelGroup>
-
-				</p:dialog>
-				<!-- ===== MATERIAL TABLE ===== -->
-				<p:panel header="Material Details"
-					style="padding:4px;font-size:11px; height:10px; width:850px; margin-left:540px">
-
-					<p:dataTable value="#{ZebraRFID.apiResponse.TJ_DELIVERY}"
-						var="item" style="width:100%; font-size:11px;"
-						rowStyleClass="materialData">
-
-						<p:column headerText="Mat Code" style="width:15%;">
-							<h:outputText value="#{item.MATNR}" style="margin-left:4px;" />
-						</p:column>
-
-						<p:column headerText="Material" style="width:15%;">
-							<h:outputText value="#{item.MAKTX}" style="margin-left:4px;" />
-						</p:column>
-
-						<p:column headerText="Qty" style="width:15%; ">
-							<h:outputText value="#{item.LFIMG}" />
-						</p:column>
-
-						<p:column headerText="Unit" style="width:20%;">
-							<h:outputText value="#{item.MEINS}" />
-						</p:column>
-
-					</p:dataTable>
-
-
-				</p:panel>
-
-
-
-				<!-- ===== LEFT : ACTION PANEL ===== -->
-				<p:panel header="Card Status"
-					style="
-        position: fixed;
-        top: 373px;
-        left: 34px;
-        width: 260px;
-        padding: 6px;
-        z-index: 1000;
-    ">
-
-
-
-
-					<p:selectOneMenu class="selectPaths"
-						style="width:100%; height:28px; font-size:0.85rem;" filter="true"
-						filterMatchMode="contains" value="#{ZebraRFID.selectedPath}">
-
-						<f:selectItem itemLabel="-- Select Location --" itemValue=""
-							noSelectionOption="true" />
-
-						<f:selectItems value="#{ZebraRFID.allPathInfo}" var="path"
-							itemLabel="#{path.pathName}" itemValue="#{path.pathCode}" />
-
-					</p:selectOneMenu>
-
-
-
-					<p:commandButton value="Allocate" icon="pi pi-check-circle"
-						style="
-        width:100%;
-        height:28px;
-        font-size:0.85rem;
-        margin-top:12px;
-        background:#26A69A;
-        color:white;
-        border:none;"
-						actionListener="#{ZebraRFID.allocate}" update="@form msgs" />
-
-					<p:commandButton value="Deallocate" icon="pi pi-undo"
-						style="
-        width:100%;
-        height:28px;
-        font-size:0.85rem;
-        margin-top:6px;
-        background:#FF9800;
-        color:white;
-        border:none;"
-						actionListener="#{ZebraRFID.deallocateCard}" update="@form msgs" />
-
-					<p:commandButton value="Reject Card" icon="pi pi-times-circle"
-						style="
-        width:100%;
-        height:28px;
-        font-size:0.85rem;
-        margin-top:6px;
-        background:#EF5350;
-        color:white;
-        border:none;"
-						actionListener="#{ZebraRFID.rejectCard}" update="@form msgs" />
-				</p:panel>
-				<!-- ===== RIGHT : STATUS TABLE ===== -->
-				<p:panel header="Vehicle Path Status"
-					style="position:absolute;
-                top:375px;
-                left:305px;
-                width:260px;
-                padding:6px;
-                height:auto;
-                z-index:1000;
-                border-radius:6px;
-                box-shadow:0 2px 6px rgba(0,0,0,0.1);">
-
-					<p:dataTable value="#{ZebraRFID.cardStatusList}" var="loc"
-						style="width:100%; font-size:11px;"
-						emptyMessage="No locations found">
-
-						<!-- Location -->
-						<p:column headerText="Location"
-							style="padding:4px; font-weight:600; color:#2c3e50;">
-							<h:outputText value="#{loc.locationCode}" />
-						</p:column>
-
-						<!-- Status -->
-						<p:column headerText="Status"
-							style="text-align:center; padding:4px;">
-
-							<h:outputText value="#{loc.status}"
-								style="
-                font-weight:bold;
-                font-size:10px;
-                padding:2px 6px;
-                border-radius:10px;
-                color:white;
-                background:#{loc.status eq 'DONE' ? '#4CAF50' : '#FF5722'};" />
-
-						</p:column>
-
-					</p:dataTable>
-
-				</p:panel>
-
 			</div>
 
+			<!-- Dialog for unregistered card -->
+			<p:dialog id="registerDialog" widgetVar="registerDialog"
+				header="Card Not Registered" modal="true"
+				visible="#{readerManager.cardNotRegistered}" closable="true"
+				width="400" showEffect="fade" hideEffect="fade">
+				<div style="text-align: center; padding: 1rem;">
+					<span style="font-size: 2rem;">⚠️</span>
+					<p style="margin: 0.5rem 0;">This RFID card is not registered.</p>
+					<p style="color: #e53935;">Please register before allocation.</p>
+					<p:commandButton value="OK" icon="pi pi-check"
+						actionListener="#{readerManager.resetCardMessage}" update="@form"
+						onclick="PF('registerDialog').hide();"
+						styleClass="btn-sm btn-primary" style="margin-top:1rem;" />
+				</div>
+			</p:dialog>
 
-
-
+			<p:growl id="msgs" showDetail="true" life="3000" />
 		</h:form>
 
+		<style>
+/* Compact one‑screen layout – minimal vertical scroll (fits 1080p) */
+.ca-compact {
+	font-family: 'Inter', system-ui, -apple-system, sans-serif;
+	max-width: 1600px;
+	margin: 0.5rem auto;
+	padding: 0 1rem;
+	background: #F8FAFC;
+}
+/* Header */
+.compact-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 0.75rem;
+	flex-wrap: wrap;
+}
 
+.compact-title {
+	font-size: 1.3rem;
+	font-weight: 700;
+	color: #0F172A;
+	margin: 0;
+}
 
+.compact-subtitle {
+	font-size: 0.7rem;
+	color: #5B6E8C;
+	margin: 0;
+}
+
+.badge-live {
+	background: #E6F7EC;
+	color: #1E7E34;
+	padding: 0.2rem 0.8rem;
+	border-radius: 2rem;
+	font-size: 0.7rem;
+	font-weight: 600;
+}
+/* Cards */
+.compact-card {
+	background: #FFFFFF;
+	border-radius: 0.75rem;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+	border: 1px solid #E9EEF3;
+	margin-bottom: 0.75rem;
+	overflow: hidden;
+}
+
+.compact-card-header {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.5rem 1rem;
+	background: #FAFCFE;
+	border-bottom: 1px solid #EDF2F7;
+	font-weight: 600;
+	font-size: 0.85rem;
+	color: #1E293B;
+}
+
+.compact-card-header .card-icon {
+	font-size: 1.1rem;
+}
+
+.compact-card-body {
+	padding: 0.75rem 1rem;
+}
+
+.compact-card-body.no-padding {
+	padding: 0;
+}
+/* Grids */
+.grid-3col, .grid-4col {
+	display: grid;
+	gap: 0.75rem;
+}
+
+.grid-3col {
+	grid-template-columns: repeat(3, 1fr);
+}
+
+.grid-4col {
+	grid-template-columns: repeat(4, 1fr);
+}
+/* Buttons small */
+.btn-sm {
+	padding: 0.3rem 0.6rem !important;
+	font-size: 0.7rem !important;
+	font-weight: 500 !important;
+	border-radius: 0.4rem !important;
+	transition: all 0.1s !important;
+	font-family: inherit !important;
+	cursor: pointer;
+	border: none !important;
+}
+
+.btn-primary {
+	background: #1E88E5 !important;
+	color: white !important;
+}
+
+.btn-primary:hover {
+	background: #1565C0 !important;
+}
+
+.btn-outline {
+	background: #F1F5F9 !important;
+	color: #1E293B !important;
+	border: 1px solid #CBD5E1 !important;
+}
+
+.btn-success {
+	background: #10B981 !important;
+	color: white !important;
+}
+
+.btn-warning {
+	background: #F59E0B !important;
+	color: white !important;
+}
+
+.btn-fetch {
+	background: #8B5CF6 !important;
+	color: white !important;
+}
+
+.btn-allocate {
+	background: #059669 !important;
+	color: white !important;
+	width: 100%;
+	margin-bottom: 0.3rem;
+}
+
+.btn-deallocate {
+	background: #F97316 !important;
+	color: white !important;
+	width: 100%;
+	margin-bottom: 0.3rem;
+}
+
+.btn-reject {
+	background: #EF4444 !important;
+	color: white !important;
+	width: 100%;
+}
+
+.btn-group-horizontal {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.btn-group-horizontal .btn-sm {
+	flex: 1;
+	text-align: center;
+}
+/* Form elements small */
+.field-label-sm {
+	font-size: 0.65rem;
+	font-weight: 600;
+	color: #475569;
+	text-transform: uppercase;
+}
+
+.input-sm, .select-sm {
+	padding: 0.3rem 0.5rem;
+	font-size: 0.7rem;
+	border-radius: 0.4rem;
+	border: 1px solid #CBD5E1;
+	width: 100%;
+}
+
+.select-sm .ui-selectonemenu-label {
+	font-size: 0.7rem !important;
+}
+
+.full-width {
+	width: 100% !important;
+}
+
+.flex-end {
+	display: flex;
+	align-items: flex-end;
+	justify-content: flex-end;
+}
+/* Details line */
+.detail-item-sm {
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
+	flex-wrap: wrap;
+}
+
+.detail-label-sm {
+	font-size: 0.7rem;
+	font-weight: 600;
+	color: #334155;
+}
+
+.detail-value-sm {
+	font-size: 0.7rem;
+	background: #F1F5F9;
+	padding: 0.1rem 0.4rem;
+	border-radius: 0.3rem;
+}
+
+.tag-value {
+	font-family: monospace;
+	background: #EFF6FF;
+	color: #1E40AF;
+	padding: 0.1rem 0.4rem;
+	border-radius: 0.5rem;
+	font-size: 0.7rem;
+}
+
+.status-line {
+	display: flex;
+	justify-content: space-between;
+	font-size: 0.7rem;
+	margin-bottom: 0.3rem;
+}
+
+.status-label {
+	color: #64748B;
+}
+
+.status-value {
+	font-weight: 500;
+}
+/* DataTable compact */
+.ui-datatable {
+	font-size: 0.7rem;
+}
+
+.ui-datatable thead th {
+	padding: 0.4rem 0.6rem !important;
+	font-size: 0.7rem;
+}
+
+.ui-datatable tbody td {
+	padding: 0.3rem 0.6rem !important;
+}
+
+.status-badge-sm {
+	display: inline-block;
+	padding: 0.1rem 0.5rem;
+	border-radius: 1rem;
+	font-size: 0.65rem;
+	font-weight: 600;
+}
+
+.status-done {
+	background: #D1FAE5;
+	color: #065F46;
+}
+
+.status-pending {
+	background: #FEE2E2;
+	color: #991B1B;
+}
+
+.action-buttons-compact {
+	margin-top: 0.5rem;
+}
+/* Responsive fallback: if screen too small, allow scroll */
+@media ( max-width : 1100px) {
+	.grid-3col, .grid-4col {
+		grid-template-columns: 1fr;
+	}
+	.ca-compact {
+		max-height: none;
+	}
+}
+
+html {
+	font-size: 12px !important;
+}
+</style>
 	</ui:define>
 </ui:composition>
